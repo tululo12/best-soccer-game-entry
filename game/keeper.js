@@ -20,9 +20,13 @@ function readShot(state, keeper) {
 }
 
 function keeperDive(state, keeper, read) {
-  keeper.dive = 0.55;
+  keeper.dive = 0.85;
   keeper.diveDir = read.yAtGoal < keeper.y ? -1 : 1;
   keeper.diveTargetY = read.yAtGoal;
+  if (state.phase === "penalties") {
+    keeper.diveTargetY = read.yAtGoal + (state.rng() - 0.5) * 64;
+    keeper.diveDir = keeper.diveTargetY < keeper.y ? -1 : 1;
+  }
 }
 
 function updateKeeper(state, keeper, dt) {
@@ -31,12 +35,13 @@ function updateKeeper(state, keeper, dt) {
   var homeX = keeper.side === "SOL" ? P.x + 30 : P.x + P.w - 30;
   if (keeper.dive > 0) {
     keeper.dive -= dt;
-    movePlayerToward(keeper, keeper.x, keeper.diveTargetY || keeper.y, 330, dt);
+    var diveSpeed = state.phase === "penalties" ? 200 : 305;
+    movePlayerToward(keeper, keeper.x, keeper.diveTargetY || keeper.y, diveSpeed, dt);
     tryKeeperSave(state, keeper);
     return;
   }
   var read = readShot(state, keeper);
-  if (read && read.eta < 0.36 && Math.abs(read.yAtGoal - cy) < DD.GOAL_H / 2 + 30) {
+  if (read && read.eta < 0.37 && Math.abs(read.yAtGoal - cy) < DD.GOAL_H / 2 + 30) {
     keeperDive(state, keeper, read);
     return;
   }
@@ -50,9 +55,9 @@ function tryKeeperSave(state, keeper) {
   var ball = state.ball;
   if (ball.owner) return;
   var d = Math.hypot(keeper.x - ball.x, keeper.y - ball.y);
-  var reach = keeper.dive > 0 ? 22 : 15;
+  var reach = keeper.dive > 0 ? (state.phase === "penalties" ? 14 : 22) : 15;
   var ballSpeed = Math.hypot(ball.vx, ball.vy);
-  if (d < reach && ball.z < 90 && ballSpeed > 300 && (keeper.saveCd || 0) <= 0) {
+  if (d < reach && ball.z < 100 && ballSpeed > 300 && (keeper.saveCd || 0) <= 0) {
     keeper.saveCd = 0.8;
     var dir = keeper.side === "SOL" ? 1 : -1;
     kickBallTo(ball, keeper.x + dir * 260, keeper.y + (keeper.diveDir || 1) * 130, 420, 90);
@@ -64,16 +69,19 @@ function tryKeeperSave(state, keeper) {
 
 function drawKeeperReach(ctx, keeper) {
   if (keeper.dive <= 0) return;
-  ctx.strokeStyle = "rgba(255,255,255,0.85)";
-  ctx.lineWidth = 3;
+  ctx.strokeStyle = "rgba(255,255,255,0.90)";
+  ctx.lineWidth = 4;
   ctx.beginPath();
-  ctx.moveTo(keeper.x, keeper.y);
+  ctx.moveTo(keeper.x, keeper.y + keeper.diveDir * 22);
   ctx.lineTo(keeper.x, keeper.diveTargetY || keeper.y);
   ctx.stroke();
   ctx.fillStyle = "#ffffff";
   ctx.beginPath();
-  ctx.arc(keeper.x, keeper.diveTargetY || keeper.y, 7, 0, Math.PI * 2);
+  ctx.arc(keeper.x, keeper.diveTargetY || keeper.y, 9, 0, Math.PI * 2);
   ctx.fill();
+  ctx.strokeStyle = "#1a1a1a";
+  ctx.lineWidth = 2;
+  ctx.stroke();
 }
 
 function keeperDistribute(state, keeper) {

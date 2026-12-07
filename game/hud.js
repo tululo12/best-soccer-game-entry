@@ -76,13 +76,16 @@ function drawFlashNotes(ctx, state) {
 }
 
 function drawControlsHint(ctx) {
-  ctx.fillStyle = "rgba(18,58,94,0.92)";
-  ctx.fillRect(300, 600, 680, 34);
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 17px Verdana, sans-serif";
+  ctx.fillStyle = "rgba(255,255,255,0.90)";
+  ctx.fillRect(330, 604, 620, 26);
+  ctx.strokeStyle = "#123a5e";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(330, 604, 620, 26);
+  ctx.fillStyle = "#123a5e";
+  ctx.font = "bold 16px Verdana, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("Move WASD · Sprint Shift · Pass X · Through C · Cross Z · Hold Space Shoot · Q Switch", 640, 618);
+  ctx.fillText("WASD Move · Shift Sprint · X Pass · C Through · Z Cross · Space Shoot · Q Switch", 640, 618);
 }
 
 function possessionShare(state) {
@@ -93,32 +96,35 @@ function possessionShare(state) {
 
 function drawFullTime(ctx, state) {
   if (state.phase !== "fulltime") return;
-  ctx.fillStyle = "#123a5e";
-  ctx.fillRect(290, 190, 700, 330);
+  ctx.fillStyle = "#174a75";
+  ctx.fillRect(360, 392, 560, 240);
   ctx.strokeStyle = "#ffd23f";
   ctx.lineWidth = 5;
-  ctx.strokeRect(290, 190, 700, 330);
+  ctx.strokeRect(360, 392, 560, 240);
+  ctx.fillStyle = "#ffd23f";
+  ctx.fillRect(360, 392, 560, 10);
   ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 78px Verdana, sans-serif";
+  ctx.font = "bold 66px Verdana, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("FULL TIME", 640, 252);
-  ctx.font = "bold 54px Verdana, sans-serif";
-  ctx.fillText("SOL " + state.score.SOL + " - " + state.score.NOR + " NOR", 640, 322);
+  ctx.fillText("FULL TIME", 640, 432);
+  ctx.font = "bold 48px Verdana, sans-serif";
+  ctx.fillText("SOL " + state.score.SOL + " - " + state.score.NOR + " NOR", 640, 476);
   ctx.fillStyle = "#ffd23f";
-  ctx.font = "bold 38px Verdana, sans-serif";
+  ctx.font = "bold 34px Verdana, sans-serif";
   var winText = state.winner === "SOL" ? "SOLSTICE WIN" : "NORTHLIGHT WIN";
   if (state.penFinal) winText += " ON PENALTIES";
-  ctx.fillText(winText, 640, 374);
+  ctx.fillText(winText, 640, 514);
   ctx.fillStyle = "#ffffff";
   ctx.font = "bold 24px Verdana, sans-serif";
   var poss = possessionShare(state);
-  ctx.fillText("Shots " + state.stats.shots.SOL + " - " + state.stats.shots.NOR + "   Possession " + poss + "% - " + (100 - poss) + "%   Passes " + state.stats.passes.SOL + " - " + state.stats.passes.NOR, 640, 424);
+  ctx.fillText("Shots " + state.stats.shots.SOL + " - " + state.stats.shots.NOR + " · Possession " + poss + "% - " + (100 - poss) + "%", 640, 546);
+  ctx.fillText("Passes " + state.stats.passes.SOL + " - " + state.stats.passes.NOR + " · Saves " + state.stats.saves.SOL + " - " + state.stats.saves.NOR, 640, 574);
   ctx.fillStyle = "#2ecc40";
-  ctx.fillRect(520, 452, 240, 54);
+  ctx.fillRect(530, 588, 220, 38);
   ctx.fillStyle = "#123a5e";
-  ctx.font = "bold 29px Verdana, sans-serif";
-  ctx.fillText("REMATCH", 640, 480);
+  ctx.font = "bold 26px Verdana, sans-serif";
+  ctx.fillText("REMATCH", 640, 608);
 }
 
 function drawPenaltiesHud(ctx, state) {

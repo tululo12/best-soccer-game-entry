@@ -49,7 +49,7 @@ function chargedShot(state, from, charge) {
   var dir = from.side === "SOL" ? 1 : -1;
   var goalX = dir > 0 ? DD.PITCH.x + DD.PITCH.w : DD.PITCH.x;
   var cy = DD.PITCH.y + DD.PITCH.h / 2;
-  var aimY = cy + (from.y < cy ? -54 : 54) + (charge > 0.85 ? (from.y < cy ? -40 : 40) : 0);
+  var aimY = cy + (from.y < cy ? -60 : 60) + (charge > 0.85 ? (from.y < cy ? -40 : 40) : 0);
   var speed = 420 + charge * 430;
   kickBallTo(state.ball, goalX, aimY, speed, 40 + charge * 190);
   state.ball.lastTouch = from.side;
@@ -68,7 +68,7 @@ function updateBallFlight(state, dt) {
     return;
   }
   ball.trail.push({ x: ball.x, y: ball.y, z: ball.z });
-  if (ball.trail.length > 14) ball.trail.shift();
+  if (ball.trail.length > 20) ball.trail.shift();
   ball.x += ball.vx * dt;
   ball.y += ball.vy * dt;
   ball.z += ball.vz * dt;
@@ -113,26 +113,26 @@ function tryPickup(state) {
 function drawBall(ctx, ball) {
   for (var i = 0; i < ball.trail.length; i++) {
     var tr = ball.trail[i];
-    ctx.fillStyle = "rgba(255,255,255," + (0.10 + i * 0.02) + ")";
+    ctx.fillStyle = "rgba(255,255,255," + Math.min(0.62, 0.16 + i * 0.03) + ")";
     ctx.beginPath();
-    ctx.arc(tr.x, tr.y - tr.z * 0.5, 4 + tr.z * 0.03, 0, Math.PI * 2);
+    ctx.arc(tr.x, tr.y - tr.z * 0.55, 5 + tr.z * 0.06, 0, Math.PI * 2);
     ctx.fill();
   }
-  ctx.fillStyle = "rgba(0,0,0,0.3)";
+  ctx.fillStyle = "rgba(0,0,0,0.22)";
   ctx.beginPath();
-  ctx.ellipse(ball.x, ball.y + 6, 8 + ball.z * 0.04, 3.5, 0, 0, Math.PI * 2);
+  ctx.ellipse(ball.x, ball.y + 6 + ball.z * 0.22, 10 + ball.z * 0.14, 4 + ball.z * 0.05, 0, 0, Math.PI * 2);
   ctx.fill();
-  var r = 9 + ball.z * 0.045;
+  var r = 10.5 + ball.z * 0.09;
   var by = ball.y - ball.z * 0.55;
   ctx.fillStyle = "#ffffff";
   ctx.beginPath();
   ctx.arc(ball.x, by, r, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = "#1a1a1a";
-  ctx.lineWidth = 1.6;
+  ctx.lineWidth = 2;
   ctx.stroke();
   ctx.fillStyle = "#1a1a1a";
   ctx.beginPath();
-  ctx.arc(ball.x + Math.cos(ball.spin) * r * 0.4, by + Math.sin(ball.spin) * r * 0.4, r * 0.32, 0, Math.PI * 2);
+  ctx.arc(ball.x + Math.cos(ball.spin) * r * 0.4, by + Math.sin(ball.spin) * r * 0.4, r * 0.34, 0, Math.PI * 2);
   ctx.fill();
 }

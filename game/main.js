@@ -45,6 +45,7 @@ function stepGame(dt) {
 function drawGame(ctx) {
   drawPitch(ctx);
   drawStands(ctx, state.time);
+  if (shotMode === "attack") drawAttackGuide(ctx);
   var all = state.sol.concat(state.nor);
   all.sort(function (a, b) { return a.y - b.y; });
   for (var i = 0; i < all.length; i++) drawPlayer(ctx, all[i], all[i] === state.controlled);
@@ -58,6 +59,24 @@ function drawGame(ctx) {
   drawPenaltiesHud(ctx, state);
   drawFullTime(ctx, state);
   if (shotMode === "attack") drawControlsHint(ctx);
+}
+
+function drawAttackGuide(ctx) {
+  if (!state.attackTarget || !state.ball) return;
+  var tx = state.attackTarget.x, ty = state.attackTarget.y;
+  ctx.strokeStyle = "rgba(255,255,255,0.85)";
+  ctx.lineWidth = 3;
+  ctx.setLineDash([10, 7]);
+  ctx.beginPath();
+  ctx.moveTo(state.ball.x, state.ball.y);
+  ctx.lineTo(tx, ty);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.strokeStyle = "#ffe600";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.ellipse(tx, ty + 12, 22, 8, 0, 0, Math.PI * 2);
+  ctx.stroke();
 }
 
 function placePlayer(p, fx, fy) {
@@ -114,20 +133,22 @@ function setupAttackScene() {
   placePlayer(state.sol[5], 0.44, 0.46);
   placePlayer(state.sol[6], 0.70, 0.28);
   placePlayer(state.sol[4], 0.40, 0.66);
-  placePlayer(state.nor[3], 0.54, 0.44);
+  placePlayer(state.nor[3], 0.56, 0.41);
   placePlayer(state.nor[1], 0.76, 0.36);
   placePlayer(state.nor[4], 0.62, 0.60);
   state.controlled = state.sol[5];
   state.sol[5].stamina = 0.52;
   state.sol[6].stamina = 0.8;
-  var from = pitchPoint(0.585, 0.38);
+  var from = pitchPoint(0.59, 0.37);
   state.ball.owner = null;
   state.ball.x = from.x; state.ball.y = from.y;
-  state.ball.vx = 390; state.ball.vy = -70; state.ball.z = 0;
+  state.ball.vx = 410; state.ball.vy = -76; state.ball.z = 0;
   state.ball.trail = [];
-  for (var i = 0; i < 14; i++) {
-    state.ball.trail.push({ x: from.x - i * 15, y: from.y + i * 3.2, z: 0 });
+  for (var i = 0; i < 18; i++) {
+    state.ball.trail.push({ x: from.x - i * 13, y: from.y + i * 2.8, z: 0 });
   }
+  state.attackTarget = pitchPoint(0.705, 0.275);
+  crowdExcitement = 1.2;
 }
 
 function setupGoalScene() {
@@ -137,26 +158,26 @@ function setupGoalScene() {
   state.goalSide = "SOL";
   state.goalBanner = 2.2;
   state.goalT = 2.2;
-  placePlayer(state.sol[5], 0.78, 0.42);
+  placePlayer(state.sol[5], 0.72, 0.72);
   placePlayer(state.sol[6], 0.84, 0.62);
-  placePlayer(state.nor[0], 0.965, 0.56);
-  state.nor[0].dive = 0.4;
-  state.nor[0].diveDir = 1;
+  placePlayer(state.nor[0], 0.96, 0.52);
+  state.nor[0].dive = 0.85;
+  state.nor[0].diveDir = -1;
   var gkPt = pitchPoint(0.975, 0.40);
   state.nor[0].diveTargetY = gkPt.y;
   placePlayer(state.nor[1], 0.86, 0.30);
   state.controlled = state.sol[5];
-  for (var i = 0; i < state.sol.length; i++) state.sol[i].celebrate = 2;
-  var bp = pitchPoint(0.985, 0.43);
+  for (var i = 0; i < state.sol.length; i++) state.sol[i].celebrate = 2.6;
+  var bp = pitchPoint(0.99, 0.44);
   state.ball.owner = null;
   state.ball.x = bp.x; state.ball.y = bp.y;
-  state.ball.z = 34; state.ball.vx = 120; state.ball.vy = -10;
+  state.ball.z = 52; state.ball.vx = 120; state.ball.vy = -10;
   state.ball.trail = [];
-  for (var j = 0; j < 12; j++) {
-    state.ball.trail.push({ x: bp.x - j * 16, y: bp.y + j * 3, z: 34 - j * 2 });
+  for (var j = 0; j < 18; j++) {
+    state.ball.trail.push({ x: bp.x - j * 14, y: bp.y + j * 2.2, z: Math.max(0, 52 - j * 2.6) });
   }
   eruptOnGoal(seededRng(77));
-  crowdExcitement = 3;
+  crowdExcitement = 3.4;
 }
 
 function setupFullTimeScene() {
@@ -169,9 +190,22 @@ function setupFullTimeScene() {
   state.stats.passes = { SOL: 84, NOR: 71 };
   state.stats.possession = { SOL: 98, NOR: 82 };
   state.stats.saves = { SOL: 3, NOR: 4 };
+  placePlayer(state.sol[3], 0.40, 0.32);
+  placePlayer(state.sol[4], 0.16, 0.55);
+  placePlayer(state.sol[5], 0.50, 0.34);
+  placePlayer(state.sol[6], 0.66, 0.34);
+  placePlayer(state.nor[1], 0.84, 0.24);
+  placePlayer(state.nor[3], 0.88, 0.62);
+  placePlayer(state.nor[4], 0.74, 0.22);
+  placePlayer(state.nor[5], 0.12, 0.68);
+  for (var i = 0; i < state.sol.length; i++) state.sol[i].celebrate = 3;
+  state.controlled = state.sol[5];
   state.ball.owner = null;
   var c = pitchPoint(0.5, 0.5);
   state.ball.x = c.x; state.ball.y = c.y;
+  state.ball.z = 0; state.ball.trail = [];
+  eruptOnGoal(seededRng(99));
+  crowdExcitement = 3.2;
 }
 
 function boot() {

@@ -26,13 +26,13 @@ function crowdWave(t, x) {
 }
 
 function eruptOnGoal(rng) {
-  crowdExcitement = 3.2;
-  for (var i = 0; i < 130; i++) {
+  crowdExcitement = 3.4;
+  for (var i = 0; i < 190; i++) {
     confetti.push({
-      x: 80 + rng() * 1120, y: 60 + rng() * 120,
-      vx: (rng() - 0.5) * 90, vy: 60 + rng() * 150,
+      x: 80 + rng() * 1120, y: 50 + rng() * 160,
+      vx: (rng() - 0.5) * 90, vy: 70 + rng() * 160,
       c: CROWD_COLORS[Math.floor(rng() * CROWD_COLORS.length)],
-      rot: rng() * 6.28, life: 2.6 + rng() * 1.6
+      rot: rng() * 6.28, life: 3.0 + rng() * 1.8
     });
   }
 }
@@ -52,10 +52,10 @@ function updateConfetti(dt) {
 function drawCrowd(ctx, t) {
   for (var i = 0; i < crowdFans.length; i++) {
     var f = crowdFans[i];
-    var lift = crowdWave(t, f.x) + (crowdExcitement > 0 ? Math.abs(Math.sin(t * 9 + f.ph)) * 8 : Math.sin(t * 2 + f.ph) * 1.2);
+    var lift = crowdWave(t, f.x) + (crowdExcitement > 0 ? Math.abs(Math.sin(t * 9 + f.ph)) * 11 : Math.sin(t * 2 + f.ph) * 1.2);
     ctx.fillStyle = f.c;
     ctx.beginPath();
-    ctx.arc(f.x, f.y - lift, 4.6, 0, Math.PI * 2);
+    ctx.arc(f.x, f.y - lift, 4.8, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = "#f2c79b";
     ctx.beginPath();
@@ -63,12 +63,12 @@ function drawCrowd(ctx, t) {
     ctx.fill();
     if (crowdExcitement > 0) {
       ctx.strokeStyle = f.c;
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
       ctx.moveTo(f.x - 4, f.y - lift - 2);
-      ctx.lineTo(f.x - 7, f.y - lift - 9);
+      ctx.lineTo(f.x - 8, f.y - lift - 11);
       ctx.moveTo(f.x + 4, f.y - lift - 2);
-      ctx.lineTo(f.x + 7, f.y - lift - 9);
+      ctx.lineTo(f.x + 8, f.y - lift - 11);
       ctx.stroke();
     }
   }
@@ -99,7 +99,7 @@ function drawConfetti(ctx) {
     ctx.translate(c.x, c.y);
     ctx.rotate(c.rot);
     ctx.fillStyle = c.c;
-    ctx.fillRect(-4, -2, 8, 4);
+    ctx.fillRect(-5, -2.5, 10, 5);
     ctx.restore();
   }
 }

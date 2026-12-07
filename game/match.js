@@ -25,6 +25,9 @@ function startMatch(state, durationSec) {
   state.charge = 0;
   state.shot = null;
   state.penalties = null;
+  state.winner = null;
+  state.penFinal = false;
+  state.penScored = false;
   state.controlled = state.sol[5];
   kickoff(state, "SOL");
   whistle(1);
@@ -126,6 +129,9 @@ function endMatch(state) {
   }
   state.phase = "fulltime";
   state.winner = state.score.SOL > state.score.NOR ? "SOL" : "NOR";
+  var winTeam = state.winner === "SOL" ? state.sol : state.nor;
+  for (var i = 0; i < winTeam.length; i++) winTeam[i].celebrate = 3;
+  eruptOnGoal(state.rng);
 }
 
 function startPenalties(state) {
@@ -145,6 +151,11 @@ function setupPenaltyKick(state) {
   kicker.x = spot.x - (attackingRight ? 26 : -26);
   kicker.y = spot.y;
   state.penKicker = kicker;
+  var penKeeper = keeperOf(state, attackingRight ? "NOR" : "SOL");
+  penKeeper.x = attackingRight ? DD.PITCH.x + DD.PITCH.w - 30 : DD.PITCH.x + 30;
+  penKeeper.y = DD.PITCH.y + DD.PITCH.h / 2;
+  penKeeper.dive = 0;
+  penKeeper.saveCd = 0;
   pen.t = 0;
   pen.kicked = false;
 }
@@ -158,9 +169,13 @@ function updatePenalties(state, dt) {
   if (!pen.kicked && pen.t > 0.7) {
     pen.kicked = true;
     var aimHigh = state.rng() < 0.5;
+    var place = 34 + state.rng() * 28;
+    var penGoalX = pen.turn === "SOL" ? DD.PITCH.x + DD.PITCH.w : DD.PITCH.x;
+    var penAimY = DD.PITCH.y + DD.PITCH.h / 2 + (aimHigh ? -place : place);
     state.penKicker.y += aimHigh ? -18 : 18;
-    chargedShot(state, state.penKicker, 0.55 + state.rng() * 0.3);
-    state.stats.shots[pen.turn]--;
+    kickBallTo(state.ball, penGoalX, penAimY, 700 + state.rng() * 120, 120 + state.rng() * 80);
+    state.ball.lastTouch = pen.turn;
+    state.shot = { side: pen.turn, charge: 0.7 };
   }
   if (pen.kicked && pen.t > 2.4) {
     var scored = !!state.penScored;
@@ -173,6 +188,9 @@ function updatePenalties(state, dt) {
       state.phase = "fulltime";
       state.winner = pen.sol > pen.nor ? "SOL" : "NOR";
       state.penFinal = true;
+      var penWin = state.winner === "SOL" ? state.sol : state.nor;
+      for (var w = 0; w < penWin.length; w++) penWin[w].celebrate = 3;
+      eruptOnGoal(state.rng);
       whistle(3);
       return;
     }
@@ -180,6 +198,10 @@ function updatePenalties(state, dt) {
       state.phase = "fulltime";
       state.winner = pen.sol >= pen.nor ? "SOL" : "NOR";
       state.penFinal = true;
+      var lateWin = state.winner === "SOL" ? state.sol : state.nor;
+      for (var q = 0; q < lateWin.length; q++) lateWin[q].celebrate = 3;
+      eruptOnGoal(state.rng);
+      whistle(3);
       return;
     }
     pen.turn = pen.turn === "SOL" ? "NOR" : "SOL";

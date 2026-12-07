@@ -11,6 +11,7 @@ function bindInput() {
     var k = e.key.toLowerCase();
     if (!keysDown[k]) keysPressed[k] = true;
     keysDown[k] = true;
+    if (k === "enter" && typeof state !== "undefined" && state.phase === "fulltime") rematch(state);
     if ([" ", "arrowup", "arrowdown", "arrowleft", "arrowright"].indexOf(k) >= 0) e.preventDefault();
   });
   window.addEventListener("keyup", function (e) { keysDown[e.key.toLowerCase()] = false; });
@@ -89,7 +90,8 @@ function bindPointer(state, canvas) {
       var r = canvas.getBoundingClientRect();
       var x = (e.clientX - r.left) * (1280 / r.width);
       var y = (e.clientY - r.top) * (720 / r.height);
-      if (x > 520 && x < 760 && y > 452 && y < 510) rematch(state);
+      var btn = { x: 530, y: 588, w: 220, h: 38 };
+      if (x > btn.x && x < btn.x + btn.w && y > btn.y && y < btn.y + btn.h) rematch(state);
     }
   });
   window.addEventListener("keydown", function () { initAudio(); }, { once: true });

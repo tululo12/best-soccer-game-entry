@@ -67,60 +67,70 @@ function movePlayerToward(player, tx, ty, speed, dt) {
 
 function drawPlayer(ctx, p, controlled) {
   var bob = Math.sin(p.phase) * 1.6;
-  var diveX = p.dive > 0 ? p.diveDir * 26 : 0;
+  var diveY = p.dive > 0 ? p.diveDir * 22 : 0;
+  var py = p.y + diveY;
   var slideY = p.slide > 0 ? 7 : 0;
   ctx.fillStyle = "rgba(0,0,0,0.25)";
   ctx.beginPath();
-  ctx.ellipse(p.x + diveX, p.y + 14, 15, 5, 0, 0, Math.PI * 2);
+  ctx.ellipse(p.x, py + 15, 16, 5.5, 0, 0, Math.PI * 2);
   ctx.fill();
   if (controlled) {
-    ctx.strokeStyle = "#ffe600";
-    ctx.lineWidth = 3;
+    ctx.fillStyle = "rgba(255,230,0,0.20)";
     ctx.beginPath();
-    ctx.ellipse(p.x, p.y + 13, 20, 8, 0, 0, Math.PI * 2);
+    ctx.ellipse(p.x, p.y + 13, 23, 9.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#ffe600";
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    ctx.ellipse(p.x, p.y + 13, 23, 9.5, 0, 0, Math.PI * 2);
     ctx.stroke();
   }
   var legSwing = Math.sin(p.phase) * 5;
   ctx.fillStyle = "#1a1a1a";
   ctx.beginPath();
-  ctx.arc(p.x + diveX - 6, p.y + 12 + legSwing * 0.4, 3.4, 0, Math.PI * 2);
-  ctx.arc(p.x + diveX + 6, p.y + 12 - legSwing * 0.4, 3.4, 0, Math.PI * 2);
+  ctx.arc(p.x - 6.5, py + 13 + legSwing * 0.4, 3.6, 0, Math.PI * 2);
+  ctx.arc(p.x + 6.5, py + 13 - legSwing * 0.4, 3.6, 0, Math.PI * 2);
   ctx.fill();
   var shirt = p.side === "SOL" ? "#f5a400" : "#0e7c86";
   var trim = p.side === "SOL" ? "#1a1a1a" : "#ffffff";
   if (p.role === "GK") { shirt = p.side === "SOL" ? "#e33f4e" : "#7b2ff7"; trim = "#ffffff"; }
   ctx.fillStyle = shirt;
   ctx.beginPath();
-  ctx.arc(p.x + diveX, p.y + bob + slideY, 13, 0, Math.PI * 2);
+  ctx.arc(p.x, py + bob + slideY, 14.5, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = trim;
-  ctx.lineWidth = 2.5;
+  ctx.lineWidth = 2.8;
   ctx.stroke();
   ctx.fillStyle = "#f2c79b";
   ctx.beginPath();
-  ctx.arc(p.x + diveX, p.y - 9 + bob + slideY, 6, 0, Math.PI * 2);
+  ctx.arc(p.x, py - 10 + bob + slideY, 6.6, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = trim;
-  ctx.font = "bold 11px Verdana, sans-serif";
+  ctx.font = "bold 12.5px Verdana, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(String(p.num), p.x + diveX, p.y + 3 + bob + slideY);
+  ctx.fillText(String(p.num), p.x, py + 3 + bob + slideY);
   if (p.celebrate > 0) {
     ctx.strokeStyle = "#f2c79b";
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 3.5;
     ctx.beginPath();
-    ctx.moveTo(p.x - 12, p.y - 4);
-    ctx.lineTo(p.x - 19, p.y - 18);
-    ctx.moveTo(p.x + 12, p.y - 4);
-    ctx.lineTo(p.x + 19, p.y - 18);
+    ctx.moveTo(p.x - 13, py - 4);
+    ctx.lineTo(p.x - 21, py - 22);
+    ctx.moveTo(p.x + 13, py - 4);
+    ctx.lineTo(p.x + 21, py - 22);
     ctx.stroke();
   }
   if (controlled) drawStaminaBar(ctx, p);
 }
 
 function drawStaminaBar(ctx, p) {
+  ctx.fillStyle = "#1a1a1a";
+  ctx.fillRect(p.x - 25, p.y - 36, 50, 10);
   ctx.fillStyle = "#ffffff";
-  ctx.fillRect(p.x - 18, p.y - 30, 36, 6);
+  ctx.fillRect(p.x - 24, p.y - 35, 48, 8);
   ctx.fillStyle = p.stamina > 0.35 ? "#2ecc40" : "#e33f4e";
-  ctx.fillRect(p.x - 17, p.y - 29, 34 * p.stamina, 4);
+  ctx.fillRect(p.x - 23, p.y - 34, 46 * p.stamina, 6);
+  ctx.strokeStyle = "#1a1a1a";
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(p.x - 25, p.y - 36, 50, 10);
 }
