@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>DERBY DAY — Solstice vs Northlight | 7v7 derby: led passes, pressing, rising shots, diving keepers</title>
+<style>
+  html,body{margin:0;padding:0;background:#7ec8e3;font-family:Verdana,Geneva,sans-serif;}
+  #wrap{width:1280px;margin:0 auto;}
+  canvas{display:block;background:#57a83c;}
+  #bar{background:#123a5e;color:#fff;padding:8px 14px;font-size:15px;}
+  #bar button{font-size:15px;padding:4px 14px;margin-left:10px;cursor:pointer;}
+  #bar select{font-size:15px;}
+</style>
+</head>
+<body>
+<div id="wrap">
+<canvas id="cv" width="1280" height="720"></canvas>
+<div id="bar">
+  <b>DERBY DAY</b> — Solstice (amber) vs Northlight (teal) · WASD/arrows move · Shift sprint · X pass · C through-ball · Z cross · Hold Space shoot · Q switch player · V slide tackle
+  <label>Match length <select id="dur"><option value="120">2 min</option><option value="180" selected>3 min</option><option value="300">5 min</option></select></label>
+  <button id="rematch">REMATCH</button>
+</div>
+</div>
+<script src="pitch.js"></script>
+<script src="players.js"></script>
+<script src="ball.js"></script>
+<script src="ai.js"></script>
+<script src="keeper.js"></script>
+<script src="crowd.js"></script>
+<script src="match.js"></script>
+<script src="hud.js"></script>
+<script src="input.js"></script>
+<script src="audio.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
