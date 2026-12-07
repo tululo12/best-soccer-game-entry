@@ -20,6 +20,7 @@ Open `game/index.html` in a desktop browser. Keyboard and mouse:
 - **Hold Space, release** — charged shot; full charge flies harder but can sail over
 - **Q** — switch to the teammate nearest the ball
 - **V** — slide tackle (wins the ball clean or concedes a foul and a free kick)
+- **B** — toggle the broadcast camera (it follows the ball and zooms into the attacking third)
 
 Teammates make runs and press the ball carrier; opponents press and hold their shape.
 The match clock runs 0' to 90' over 2, 3 or 5 real minutes. At full time you get the
@@ -33,14 +34,17 @@ penalty shootout. Sound is synthesized live (whistle, kicks, crowd roar) — no 
   banners, and an eruption of confetti when the ball crosses the line
 - Scoreboard and match clock on screen at all times; GOAL banner and crowd reaction on goals
 - Diving goalkeepers who read the shot, stamina that rewards pacing your sprints
+- A broadcast camera that follows the ball and zooms into the attacking third, so runs,
+  pressing and the keeper's dive stay big and readable; team crests and banners name the derby
 
 ## Source layout
 
-One job per file under `game/`: `pitch.js` (grass, markings, stands), `players.js`
+One job per file under `game/`: `pitch.js` (grass, markings, stands, crests), `players.js`
 (squads, stamina, switching), `ball.js` (led passes, through-balls, rising shots),
 `ai.js` (pressing, runs, shape), `keeper.js` (shot reading, dives), `crowd.js`
 (wave, eruptions), `match.js` (kickoff, goals, full time, penalties), `hud.js`
-(scoreboard, clock, full-time screen), `input.js`, `audio.js`, `main.js` (loop and
+(scoreboard, clock, full-time screen), `input.js`, `audio.js`, `camera.js`
+(broadcast camera following the ball), `main.js` (loop and
 deterministic `?shot=` scenes used for the screenshots).
 
 Note: the game is designed for keyboard and mouse on a desktop browser; on a phone
