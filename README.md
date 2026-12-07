@@ -1,0 +1,51 @@
+# DERBY DAY — Solstice vs Northlight
+
+[![make.fun](https://make.fun/badge/best-soccer-game-20261207-1600.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600)
+[![rank](https://make.fun/badge/best-soccer-game-20261207-1600/tululo12/best-soccer-game-entry/rank.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600)
+[![reward](https://make.fun/badge/best-soccer-game-20261207-1600/tululo12/best-soccer-game-entry/reward.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600)
+
+A complete 7v7 soccer derby in a sunlit stadium: Solstice (amber) vs Northlight (teal).
+Shape attacks instead of chasing the ball — led passes into space, through-balls that split
+the line, crosses, and charged shots that rise toward the corner while diving keepers read them.
+
+## How to play
+
+Open `game/index.html` in a desktop browser. Keyboard and mouse:
+
+- **WASD / arrows** — move the highlighted player (yellow ring)
+- **Shift** — sprint (drains stamina; the bar above the player turns red when tired)
+- **X** — pass with lead toward your aim direction
+- **C** — through-ball into space behind the defence
+- **Z** — cross toward the far post
+- **Hold Space, release** — charged shot; full charge flies harder but can sail over
+- **Q** — switch to the teammate nearest the ball
+- **V** — slide tackle (wins the ball clean or concedes a foul and a free kick)
+
+Teammates make runs and press the ball carrier; opponents press and hold their shape.
+The match clock runs 0' to 90' over 2, 3 or 5 real minutes. At full time you get the
+final score, shots, possession and passes, plus a REMATCH button. A draw goes to a
+penalty shootout. Sound is synthesized live (whistle, kicks, crowd roar) — no audio files.
+
+## What's on the pitch
+
+- Full markings: centre circle, penalty boxes, penalty spots, corner arcs and flags
+- Mowing stripes, two goals with nets, and a living crowd — Mexican wave, flags, team
+  banners, and an eruption of confetti when the ball crosses the line
+- Scoreboard and match clock on screen at all times; GOAL banner and crowd reaction on goals
+- Diving goalkeepers who read the shot, stamina that rewards pacing your sprints
+
+## Source layout
+
+One job per file under `game/`: `pitch.js` (grass, markings, stands), `players.js`
+(squads, stamina, switching), `ball.js` (led passes, through-balls, rising shots),
+`ai.js` (pressing, runs, shape), `keeper.js` (shot reading, dives), `crowd.js`
+(wave, eruptions), `match.js` (kickoff, goals, full time, penalties), `hud.js`
+(scoreboard, clock, full-time screen), `input.js`, `audio.js`, `main.js` (loop and
+deterministic `?shot=` scenes used for the screenshots).
+
+Note: the game is designed for keyboard and mouse on a desktop browser; on a phone
+without a keyboard you can watch the match but cannot play it properly.
+
+## License
+
+MIT — see `LICENSE`. Team names, art and sounds are original.
