@@ -1,5 +1,5 @@
-// DERBY DAY pitch rendering: sunlit grass, full markings, living stands.
-// Key declarations: drawPitch, drawMarkings, drawStands, drawGoals.
+// DERBY DAY pitch rendering: sunlit grass, full markings, living stands, team crests.
+// Key declarations: drawPitch, drawMarkings, drawStands, drawGoals, drawShield.
 "use strict";
 var DD = window.DD || (window.DD = {});
 DD.PITCH = { x: 96, y: 96, w: 1088, h: 528 };
@@ -17,7 +17,7 @@ function drawPitch(ctx) {
   ctx.fillRect(P.x - 26, P.y - 26, P.w + 52, P.h + 52);
   var stripes = 14;
   for (var i = 0; i < stripes; i++) {
-    ctx.fillStyle = i % 2 === 0 ? "#5cb84a" : "#4fa83e";
+    ctx.fillStyle = i % 2 === 0 ? "#62bd4e" : "#54ae42";
     ctx.fillRect(P.x + (P.w / stripes) * i, P.y, P.w / stripes + 1, P.h);
   }
   drawMarkings(ctx);
@@ -90,14 +90,28 @@ function drawGoals(ctx) {
 }
 
 function drawGoalAt(ctx, gx, cy, gh, dir) {
+  var bulge = DD.netRipple > 0 && dir > 0 ? 16 : 0;
   ctx.fillStyle = "rgba(255,255,255,0.35)";
-  ctx.fillRect(dir > 0 ? gx : gx - 22, cy - gh / 2, 22, gh);
-  ctx.strokeStyle = "rgba(255,255,255,0.8)";
-  ctx.lineWidth = 1;
+  ctx.fillRect(dir > 0 ? gx : gx - 22, cy - gh / 2, 22 + bulge, gh);
+  ctx.strokeStyle = "rgba(255,255,255,0.85)";
+  ctx.lineWidth = 1.4;
   for (var i = 0; i <= 4; i++) {
     ctx.beginPath();
     ctx.moveTo(dir > 0 ? gx : gx - 22, cy - gh / 2 + (gh / 4) * i);
-    ctx.lineTo(dir > 0 ? gx + 22 : gx, cy - gh / 2 + (gh / 4) * i);
+    ctx.lineTo(dir > 0 ? gx + 22 + bulge : gx, cy - gh / 2 + (gh / 4) * i);
+    ctx.stroke();
+  }
+  for (var j = 0; j <= 3; j++) {
+    ctx.beginPath();
+    ctx.moveTo(dir > 0 ? gx + j * 8 : gx - j * 8, cy - gh / 2);
+    ctx.lineTo(dir > 0 ? gx + j * 8 + bulge * (j / 3) : gx - j * 8, cy + gh / 2);
+    ctx.stroke();
+  }
+  if (bulge > 0) {
+    ctx.strokeStyle = "rgba(255,255,255,0.95)";
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.ellipse(gx + 20 + bulge, cy - 24, 12, 30, 0, 0, Math.PI * 2);
     ctx.stroke();
   }
   ctx.strokeStyle = "#ffffff";
@@ -115,20 +129,39 @@ function drawStands(ctx, t) {
   ctx.fillRect(0, 74, 1280, 5);
   ctx.fillRect(0, 641, 1280, 5);
   drawCrowd(ctx, t);
-  drawBanner(ctx, 330, 8, "SOLSTICE", "#f5a400", "#1a1a1a");
-  drawBanner(ctx, 700, 8, "NORTHLIGHT", "#0e7c86", "#ffffff");
-  drawBanner(ctx, 500, 676, "DERBY DAY", "#123a5e", "#ffd23f");
+  drawBanner(ctx, 270, 6, "SOLSTICE", "#f5a400", "#1a1a1a");
+  drawBanner(ctx, 690, 6, "NORTHLIGHT", "#0e7c86", "#ffffff");
+  drawShield(ctx, 232, 8, "#f5a400", "#1a1a1a");
+  drawShield(ctx, 1012, 8, "#0e7c86", "#ffffff");
+  drawBanner(ctx, 480, 672, "DERBY DAY", "#ffd23f", "#123a5e");
 }
 
 function drawBanner(ctx, x, y, text, bg, fg) {
   ctx.fillStyle = bg;
-  ctx.fillRect(x, y, 250, 34);
+  ctx.fillRect(x, y, 320, 42);
   ctx.strokeStyle = "#ffffff";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(x, y, 250, 34);
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(x, y, 320, 42);
   ctx.fillStyle = fg;
-  ctx.font = "bold 24px Verdana, sans-serif";
+  ctx.font = "bold 30px Verdana, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(text, x + 125, y + 18);
+  ctx.fillText(text, x + 160, y + 22);
+}
+
+function drawShield(ctx, x, y, main, stripe) {
+  ctx.fillStyle = main;
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x + 34, y);
+  ctx.lineTo(x + 34, y + 24);
+  ctx.lineTo(x + 17, y + 40);
+  ctx.lineTo(x, y + 24);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+  ctx.fillStyle = stripe;
+  ctx.fillRect(x + 13, y + 3, 8, 26);
 }

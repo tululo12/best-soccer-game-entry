@@ -1,7 +1,8 @@
-// DERBY DAY players: squads, stamina, control switching, kit rendering.
+// DERBY DAY players: squads, stamina, control switching, big readable kits.
 // Key declarations: createTeam, updateStamina, switchPlayer, drawPlayer.
 "use strict";
 var DD = window.DD || (window.DD = {});
+DD.PLAYER_SCALE = 1.7;
 
 var SOL_FORMATION = [
   { role: "GK", fx: 0.035, fy: 0.50, num: 1 },
@@ -66,58 +67,75 @@ function movePlayerToward(player, tx, ty, speed, dt) {
 }
 
 function drawPlayer(ctx, p, controlled) {
-  var bob = Math.sin(p.phase) * 1.6;
-  var diveY = p.dive > 0 ? p.diveDir * 22 : 0;
+  var S = DD.PLAYER_SCALE * (p.drawMul || 1);
+  var bob = Math.sin(p.phase) * 1.6 * S;
+  var diveY = p.dive > 0 ? p.diveDir * 20 * S : 0;
   var py = p.y + diveY;
-  var slideY = p.slide > 0 ? 7 : 0;
+  var slideY = p.slide > 0 ? 7 * S : 0;
   ctx.fillStyle = "rgba(0,0,0,0.25)";
   ctx.beginPath();
-  ctx.ellipse(p.x, py + 15, 16, 5.5, 0, 0, Math.PI * 2);
+  ctx.ellipse(p.x, py + 15 * S, 16 * S, 5.5 * S, 0, 0, Math.PI * 2);
   ctx.fill();
   if (controlled) {
     ctx.fillStyle = "rgba(255,230,0,0.20)";
     ctx.beginPath();
-    ctx.ellipse(p.x, p.y + 13, 23, 9.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(p.x, p.y + 13 * S, 23 * S, 9.5 * S, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = "#ffe600";
-    ctx.lineWidth = 4.5;
+    ctx.lineWidth = 3 * S;
     ctx.beginPath();
-    ctx.ellipse(p.x, p.y + 13, 23, 9.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(p.x, p.y + 13 * S, 23 * S, 9.5 * S, 0, 0, Math.PI * 2);
     ctx.stroke();
   }
-  var legSwing = Math.sin(p.phase) * 5;
+  var legSwing = Math.sin(p.phase) * 5 * S;
   ctx.fillStyle = "#1a1a1a";
   ctx.beginPath();
-  ctx.arc(p.x - 6.5, py + 13 + legSwing * 0.4, 3.6, 0, Math.PI * 2);
-  ctx.arc(p.x + 6.5, py + 13 - legSwing * 0.4, 3.6, 0, Math.PI * 2);
+  ctx.arc(p.x - 6.5 * S, py + 13 * S + legSwing * 0.4, 3.6 * S, 0, Math.PI * 2);
+  ctx.arc(p.x + 6.5 * S, py + 13 * S - legSwing * 0.4, 3.6 * S, 0, Math.PI * 2);
   ctx.fill();
   var shirt = p.side === "SOL" ? "#f5a400" : "#0e7c86";
   var trim = p.side === "SOL" ? "#1a1a1a" : "#ffffff";
   if (p.role === "GK") { shirt = p.side === "SOL" ? "#e33f4e" : "#7b2ff7"; trim = "#ffffff"; }
   ctx.fillStyle = shirt;
   ctx.beginPath();
-  ctx.arc(p.x, py + bob + slideY, 14.5, 0, Math.PI * 2);
+  if (p.dive > 0) ctx.ellipse(p.x, py + bob + slideY, 21 * S, 10.5 * S, p.diveDir * 0.5, 0, Math.PI * 2);
+  else ctx.arc(p.x, py + bob + slideY, 14.5 * S, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = trim;
-  ctx.lineWidth = 2.8;
+  ctx.lineWidth = 1.8 * S;
   ctx.stroke();
+  if (p.dive > 0) {
+    ctx.strokeStyle = "#f2c79b";
+    ctx.lineWidth = 2.4 * S;
+    ctx.beginPath();
+    ctx.moveTo(p.x, py + bob);
+    ctx.lineTo(p.x, (p.diveTargetY || py) + 4);
+    ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(p.x, (p.diveTargetY || py) + 4, 3.4 * S, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#1a1a1a";
+    ctx.lineWidth = 1.4 * S;
+    ctx.stroke();
+  }
   ctx.fillStyle = "#f2c79b";
   ctx.beginPath();
-  ctx.arc(p.x, py - 10 + bob + slideY, 6.6, 0, Math.PI * 2);
+  ctx.arc(p.x, py - 10 * S + bob + slideY, 6.6 * S, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = trim;
-  ctx.font = "bold 12.5px Verdana, sans-serif";
+  ctx.font = "bold " + Math.round(12.5 * S) + "px Verdana, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(String(p.num), p.x, py + 3 + bob + slideY);
+  ctx.fillText(String(p.num), p.x, py + 3 * S + bob + slideY);
   if (p.celebrate > 0) {
     ctx.strokeStyle = "#f2c79b";
-    ctx.lineWidth = 3.5;
+    ctx.lineWidth = 2.2 * S;
     ctx.beginPath();
-    ctx.moveTo(p.x - 13, py - 4);
-    ctx.lineTo(p.x - 21, py - 22);
-    ctx.moveTo(p.x + 13, py - 4);
-    ctx.lineTo(p.x + 21, py - 22);
+    ctx.moveTo(p.x - 13 * S, py - 4 * S);
+    ctx.lineTo(p.x - 21 * S, py - 22 * S);
+    ctx.moveTo(p.x + 13 * S, py - 4 * S);
+    ctx.lineTo(p.x + 21 * S, py - 22 * S);
     ctx.stroke();
   }
   if (controlled) drawStaminaBar(ctx, p);
@@ -125,12 +143,12 @@ function drawPlayer(ctx, p, controlled) {
 
 function drawStaminaBar(ctx, p) {
   ctx.fillStyle = "#1a1a1a";
-  ctx.fillRect(p.x - 25, p.y - 36, 50, 10);
+  ctx.fillRect(p.x - 30, p.y - 52, 60, 14);
   ctx.fillStyle = "#ffffff";
-  ctx.fillRect(p.x - 24, p.y - 35, 48, 8);
+  ctx.fillRect(p.x - 28, p.y - 50, 56, 10);
   ctx.fillStyle = p.stamina > 0.35 ? "#2ecc40" : "#e33f4e";
-  ctx.fillRect(p.x - 23, p.y - 34, 46 * p.stamina, 6);
+  ctx.fillRect(p.x - 27, p.y - 49, 54 * p.stamina, 8);
   ctx.strokeStyle = "#1a1a1a";
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(p.x - 25, p.y - 36, 50, 10);
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(p.x - 30, p.y - 52, 60, 14);
 }

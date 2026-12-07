@@ -1,22 +1,7 @@
 // DERBY DAY ball physics: led passes, through-balls, rising charged shots.
-// Key declarations: passWithLead, throughBall, chargedShot, updateBallFlight, drawBall.
+// Key declarations: passWithLead, throughBall, chargedShotRising, updateBallFlight, drawBall.
 "use strict";
 var DD = window.DD || (window.DD = {});
-
-function makeBall() {
-  var c = pitchPoint(0.5, 0.5);
-  return { x: c.x, y: c.y, vx: 0, vy: 0, z: 0, vz: 0, owner: null, trail: [], spin: 0, lastTouch: null };
-}
-
-function kickBallTo(ball, tx, ty, speed, lift) {
-  var dx = tx - ball.x, dy = ty - ball.y;
-  var d = Math.hypot(dx, dy) || 1;
-  ball.vx = (dx / d) * speed;
-  ball.vy = (dy / d) * speed;
-  ball.vz = lift || 0;
-  ball.owner = null;
-  kickSound();
-}
 
 function passWithLead(state, from, to) {
   var leadX = to.x + to.vx * 0.55, leadY = to.y + to.vy * 0.55;
@@ -37,15 +22,7 @@ function throughBall(state, from) {
   state.passTarget = null;
 }
 
-function crossBall(state, from) {
-  var dir = from.side === "SOL" ? 1 : -1;
-  var goalX = dir > 0 ? DD.PITCH.x + DD.PITCH.w : DD.PITCH.x;
-  kickBallTo(state.ball, goalX - dir * 120, DD.PITCH.y + DD.PITCH.h / 2, 460, 150);
-  state.ball.lastTouch = from.side;
-  state.stats.passes[from.side]++;
-}
-
-function chargedShot(state, from, charge) {
+function chargedShotRising(state, from, charge) {
   var dir = from.side === "SOL" ? 1 : -1;
   var goalX = dir > 0 ? DD.PITCH.x + DD.PITCH.w : DD.PITCH.x;
   var cy = DD.PITCH.y + DD.PITCH.h / 2;
@@ -57,12 +34,35 @@ function chargedShot(state, from, charge) {
   state.shot = { side: from.side, charge: charge };
 }
 
+function makeBall() {
+  var c = pitchPoint(0.5, 0.5);
+  return { x: c.x, y: c.y, vx: 0, vy: 0, z: 0, vz: 0, owner: null, trail: [], spin: 0, lastTouch: null };
+}
+
+function kickBallTo(ball, tx, ty, speed, lift) {
+  var dx = tx - ball.x, dy = ty - ball.y;
+  var d = Math.hypot(dx, dy) || 1;
+  ball.vx = (dx / d) * speed;
+  ball.vy = (dy / d) * speed;
+  ball.vz = lift || 0;
+  ball.owner = null;
+  kickSound();
+}
+
+function crossBall(state, from) {
+  var dir = from.side === "SOL" ? 1 : -1;
+  var goalX = dir > 0 ? DD.PITCH.x + DD.PITCH.w : DD.PITCH.x;
+  kickBallTo(state.ball, goalX - dir * 120, DD.PITCH.y + DD.PITCH.h / 2, 460, 150);
+  state.ball.lastTouch = from.side;
+  state.stats.passes[from.side]++;
+}
+
 function updateBallFlight(state, dt) {
   var ball = state.ball;
   if (ball.owner) {
     var dir = ball.owner.side === "SOL" ? 1 : -1;
-    ball.x = ball.owner.x + dir * 16;
-    ball.y = ball.owner.y + 8;
+    ball.x = ball.owner.x + dir * 27;
+    ball.y = ball.owner.y + 12;
     ball.z = 0;
     ball.trail.length = 0;
     return;
@@ -101,7 +101,7 @@ function tryPickup(state) {
     var p = all[i];
     if (p.role === "GK") continue;
     var d = Math.hypot(p.x - ball.x, p.y - ball.y);
-    if (d < 17 && Math.hypot(ball.vx, ball.vy) < 380) {
+    if (d < 24 && Math.hypot(ball.vx, ball.vy) < 380) {
       ball.owner = p;
       ball.vx = 0; ball.vy = 0;
       state.passTarget = null;
@@ -113,23 +113,23 @@ function tryPickup(state) {
 function drawBall(ctx, ball) {
   for (var i = 0; i < ball.trail.length; i++) {
     var tr = ball.trail[i];
-    ctx.fillStyle = "rgba(255,255,255," + Math.min(0.62, 0.16 + i * 0.03) + ")";
+    ctx.fillStyle = "rgba(255,255,255," + Math.min(0.78, 0.22 + i * 0.04) + ")";
     ctx.beginPath();
-    ctx.arc(tr.x, tr.y - tr.z * 0.55, 5 + tr.z * 0.06, 0, Math.PI * 2);
+    ctx.arc(tr.x, tr.y - tr.z * 0.55, 8 + tr.z * 0.09, 0, Math.PI * 2);
     ctx.fill();
   }
-  ctx.fillStyle = "rgba(0,0,0,0.22)";
+  ctx.fillStyle = "rgba(0,0,0,0.26)";
   ctx.beginPath();
-  ctx.ellipse(ball.x, ball.y + 6 + ball.z * 0.22, 10 + ball.z * 0.14, 4 + ball.z * 0.05, 0, 0, Math.PI * 2);
+  ctx.ellipse(ball.x, ball.y + 9 + ball.z * 0.24, 15 + ball.z * 0.16, 6 + ball.z * 0.06, 0, 0, Math.PI * 2);
   ctx.fill();
-  var r = 10.5 + ball.z * 0.09;
+  var r = 16 + ball.z * 0.13;
   var by = ball.y - ball.z * 0.55;
   ctx.fillStyle = "#ffffff";
   ctx.beginPath();
   ctx.arc(ball.x, by, r, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = "#1a1a1a";
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 3.2;
   ctx.stroke();
   ctx.fillStyle = "#1a1a1a";
   ctx.beginPath();

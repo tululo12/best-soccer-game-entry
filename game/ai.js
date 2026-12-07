@@ -1,5 +1,5 @@
 // DERBY DAY team AI: pressing, attacking runs, defensive shape.
-// Key declarations: pressBallCarrier, makeRun, holdShape, updateAI.
+// Key declarations: pressBallCarrier, shapeAttackRun, holdShape, updateAI.
 "use strict";
 var DD = window.DD || (window.DD = {});
 
@@ -10,15 +10,17 @@ function pressBallCarrier(state, team, dt) {
   outfield.sort(function (a, b) {
     return Math.hypot(a.x - carrier.x, a.y - carrier.y) - Math.hypot(b.x - carrier.x, b.y - carrier.y);
   });
+  for (var i = 0; i < outfield.length; i++) outfield[i].pressing = false;
   for (var i = 0; i < Math.min(2, outfield.length); i++) {
     var p = outfield[i];
     if (p === state.controlled) continue;
+    p.pressing = true;
     movePlayerToward(p, carrier.x, carrier.y, playerSpeed(p, true) * 0.94, dt);
     updateStamina(p, true, dt);
   }
 }
 
-function makeRun(state, player, dt) {
+function shapeAttackRun(state, player, dt) {
   var dir = player.side === "SOL" ? 1 : -1;
   var tx = player.homeX + dir * 190;
   var ty = player.homeY + Math.sin(state.time * 0.7 + player.phase) * 70;
@@ -46,7 +48,7 @@ function aiCarrierDecision(state, carrier, dt) {
   if (carrier.decideT > 0) return;
   carrier.decideT = 0.8 + state.rng() * 0.9;
   if (distGoal < 390 && state.rng() < 0.85) {
-    chargedShot(state, carrier, 0.45 + state.rng() * 0.4);
+    chargedShotRising(state, carrier, 0.45 + state.rng() * 0.4);
     return;
   }
   var mates = (carrier.side === "SOL" ? state.sol : state.nor).filter(function (p) { return p !== carrier && p.role !== "GK"; });
@@ -77,7 +79,7 @@ function updateAI(state, dt) {
   if (attacking) {
     for (var i = 0; i < attacking.length; i++) {
       var p = attacking[i];
-      if (p.role !== "GK" && p !== carrier && p !== state.controlled && (p.role === "FWD" || p.role === "MID")) makeRun(state, p, dt);
+      if (p.role !== "GK" && p !== carrier && p !== state.controlled && (p.role === "FWD" || p.role === "MID")) shapeAttackRun(state, p, dt);
     }
   }
   if (!carrier) { chaseLooseBall(state, state.sol, dt); chaseLooseBall(state, state.nor, dt); }

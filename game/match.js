@@ -60,7 +60,8 @@ function scoreGoal(state, side) {
   if (state.phase === "penalties") state.penScored = true;
   else state.phase = "goal";
   state.goalT = 2.6;
-  eruptOnGoal(state.rng);
+  DD.netRipple = 1;
+  crowdReactsToGoal(state.rng);
   crowdCheer();
   whistle(1);
   var team = side === "SOL" ? state.sol : state.nor;
@@ -95,6 +96,7 @@ function updateMatch(state, dt) {
   }
   state.saveFlash = Math.max(0, state.saveFlash - dt);
   state.foulFlash = Math.max(0, state.foulFlash - dt);
+  DD.netRipple = Math.max(0, (DD.netRipple || 0) - dt * 0.5);
   var all = state.sol.concat(state.nor);
   for (var i = 0; i < all.length; i++) {
     all[i].celebrate = Math.max(0, all[i].celebrate - dt);
@@ -131,7 +133,7 @@ function endMatch(state) {
   state.winner = state.score.SOL > state.score.NOR ? "SOL" : "NOR";
   var winTeam = state.winner === "SOL" ? state.sol : state.nor;
   for (var i = 0; i < winTeam.length; i++) winTeam[i].celebrate = 3;
-  eruptOnGoal(state.rng);
+  crowdReactsToGoal(state.rng);
 }
 
 function startPenalties(state) {
@@ -190,7 +192,7 @@ function updatePenalties(state, dt) {
       state.penFinal = true;
       var penWin = state.winner === "SOL" ? state.sol : state.nor;
       for (var w = 0; w < penWin.length; w++) penWin[w].celebrate = 3;
-      eruptOnGoal(state.rng);
+      crowdReactsToGoal(state.rng);
       whistle(3);
       return;
     }
@@ -200,7 +202,7 @@ function updatePenalties(state, dt) {
       state.penFinal = true;
       var lateWin = state.winner === "SOL" ? state.sol : state.nor;
       for (var q = 0; q < lateWin.length; q++) lateWin[q].celebrate = 3;
-      eruptOnGoal(state.rng);
+      crowdReactsToGoal(state.rng);
       whistle(3);
       return;
     }

@@ -1,7 +1,21 @@
 // DERBY DAY goalkeepers: shot reading, diving saves, distribution.
-// Key declarations: keeperDive, readShot, updateKeeper, drawKeeperReach.
+// Key declarations: keeperDiveReadsShot, readShot, updateKeeper, drawKeeperReach.
 "use strict";
 var DD = window.DD || (window.DD = {});
+
+function keeperDiveReadsShot(state, keeper) {
+  var read = readShot(state, keeper);
+  var cy = DD.PITCH.y + DD.PITCH.h / 2;
+  if (!read || read.eta >= 0.37 || Math.abs(read.yAtGoal - cy) >= DD.GOAL_H / 2 + 30) return false;
+  keeper.dive = 0.85;
+  keeper.diveDir = read.yAtGoal < keeper.y ? -1 : 1;
+  keeper.diveTargetY = read.yAtGoal;
+  if (state.phase === "penalties") {
+    keeper.diveTargetY = read.yAtGoal + (state.rng() - 0.5) * 64;
+    keeper.diveDir = keeper.diveTargetY < keeper.y ? -1 : 1;
+  }
+  return true;
+}
 
 function keeperOf(state, side) {
   var team = side === "SOL" ? state.sol : state.nor;
@@ -19,16 +33,6 @@ function readShot(state, keeper) {
   return { eta: t, yAtGoal: ball.y + ball.vy * t, speed: speed };
 }
 
-function keeperDive(state, keeper, read) {
-  keeper.dive = 0.85;
-  keeper.diveDir = read.yAtGoal < keeper.y ? -1 : 1;
-  keeper.diveTargetY = read.yAtGoal;
-  if (state.phase === "penalties") {
-    keeper.diveTargetY = read.yAtGoal + (state.rng() - 0.5) * 64;
-    keeper.diveDir = keeper.diveTargetY < keeper.y ? -1 : 1;
-  }
-}
-
 function updateKeeper(state, keeper, dt) {
   keeper.saveCd = Math.max(0, (keeper.saveCd || 0) - dt);
   var P = DD.PITCH, cy = P.y + P.h / 2;
@@ -40,11 +44,7 @@ function updateKeeper(state, keeper, dt) {
     tryKeeperSave(state, keeper);
     return;
   }
-  var read = readShot(state, keeper);
-  if (read && read.eta < 0.37 && Math.abs(read.yAtGoal - cy) < DD.GOAL_H / 2 + 30) {
-    keeperDive(state, keeper, read);
-    return;
-  }
+  if (keeperDiveReadsShot(state, keeper)) return;
   var trackY = cy + (state.ball.y - cy) * 0.45;
   trackY = Math.max(cy - DD.GOAL_H / 2 - 8, Math.min(cy + DD.GOAL_H / 2 + 8, trackY));
   movePlayerToward(keeper, homeX, trackY, 200, dt);
@@ -55,7 +55,7 @@ function tryKeeperSave(state, keeper) {
   var ball = state.ball;
   if (ball.owner) return;
   var d = Math.hypot(keeper.x - ball.x, keeper.y - ball.y);
-  var reach = keeper.dive > 0 ? (state.phase === "penalties" ? 14 : 22) : 15;
+  var reach = keeper.dive > 0 ? (state.phase === "penalties" ? 14 : 20) : 15;
   var ballSpeed = Math.hypot(ball.vx, ball.vy);
   if (d < reach && ball.z < 100 && ballSpeed > 300 && (keeper.saveCd || 0) <= 0) {
     keeper.saveCd = 0.8;
@@ -69,18 +69,18 @@ function tryKeeperSave(state, keeper) {
 
 function drawKeeperReach(ctx, keeper) {
   if (keeper.dive <= 0) return;
-  ctx.strokeStyle = "rgba(255,255,255,0.90)";
-  ctx.lineWidth = 4;
+  ctx.strokeStyle = "rgba(255,255,255,0.92)";
+  ctx.lineWidth = 6;
   ctx.beginPath();
-  ctx.moveTo(keeper.x, keeper.y + keeper.diveDir * 22);
+  ctx.moveTo(keeper.x, keeper.y + keeper.diveDir * 34);
   ctx.lineTo(keeper.x, keeper.diveTargetY || keeper.y);
   ctx.stroke();
   ctx.fillStyle = "#ffffff";
   ctx.beginPath();
-  ctx.arc(keeper.x, keeper.diveTargetY || keeper.y, 9, 0, Math.PI * 2);
+  ctx.arc(keeper.x, keeper.diveTargetY || keeper.y, 13, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = "#1a1a1a";
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 3;
   ctx.stroke();
 }
 

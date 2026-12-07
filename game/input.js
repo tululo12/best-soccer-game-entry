@@ -1,4 +1,4 @@
-// DERBY DAY input: keyboard movement, aimed passing, charged shooting.
+// DERBY DAY input: keyboard movement, aimed passing, charged shooting, broadcast toggle.
 // Key declarations: readKeys, aimPass, applyPlayerControl.
 "use strict";
 var DD = window.DD || (window.DD = {});
@@ -32,7 +32,8 @@ function readKeys() {
     through: !!keysPressed["c"],
     cross: !!keysPressed["z"],
     switchP: !!keysPressed["q"],
-    tackle: !!keysPressed["v"]
+    tackle: !!keysPressed["v"],
+    camToggle: !!keysPressed["b"]
   };
 }
 
@@ -56,6 +57,7 @@ function aimPass(state, from, input) {
 function applyPlayerControl(state, input, dt) {
   var p = state.controlled;
   if (!p || state.phase !== "play") return;
+  if (input.camToggle) toggleBroadcastCamera();
   if (input.switchP) switchPlayer(state);
   p = state.controlled;
   var moving = input.x !== 0 || input.y !== 0;
@@ -76,7 +78,7 @@ function applyPlayerControl(state, input, dt) {
   if (hasBall && input.cross) crossBall(state, p);
   if (hasBall && input.shootHeld) state.charge = Math.min(1, state.charge + dt * 1.1);
   if (hasBall && !input.shootHeld && state.charge > 0.08) {
-    chargedShot(state, p, state.charge);
+    chargedShotRising(state, p, state.charge);
     state.charge = 0;
   }
   if (!input.shootHeld) state.charge = 0;
