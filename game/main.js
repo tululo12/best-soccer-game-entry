@@ -62,6 +62,7 @@ function drawGame(ctx) {
   }
   drawKeeperReach(ctx, keeperOf(state, "SOL"));
   drawKeeperReach(ctx, keeperOf(state, "NOR"));
+  if (shotMode === "goal") drawKeeperReadChip(ctx);
   drawPressingChips(ctx);
   drawBall(ctx, state.ball);
   drawChargeBar(ctx, state);
@@ -76,21 +77,42 @@ function drawGame(ctx) {
   if (shotMode === "attack") drawControlsHint(ctx);
 }
 
+function drawKeeperReadChip(ctx) {
+  var k = keeperOf(state, "NOR");
+  var cx = k.x - 92, cy = (k.diveTargetY || k.y) + 44;
+  ctx.fillStyle = "#7b2ff7";
+  ctx.fillRect(cx - 52, cy - 13, 104, 26);
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(cx - 52, cy - 13, 104, 26);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 16px Verdana, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("READ IT!", cx, cy + 1);
+  ctx.beginPath();
+  ctx.moveTo(cx + 52, cy - 6);
+  ctx.lineTo(cx + 72, cy);
+  ctx.lineTo(cx + 52, cy + 6);
+  ctx.closePath();
+  ctx.fill();
+}
+
 function drawPressingChips(ctx) {
   var all = state.sol.concat(state.nor);
   for (var i = 0; i < all.length; i++) {
     var p = all[i];
     if (!p.pressing) continue;
     ctx.fillStyle = "#e33f4e";
-    ctx.fillRect(p.x - 31, p.y - 84, 62, 20);
+    ctx.fillRect(p.x - 37, p.y - 88, 74, 24);
     ctx.strokeStyle = "#ffffff";
     ctx.lineWidth = 2.5;
-    ctx.strokeRect(p.x - 31, p.y - 84, 62, 20);
+    ctx.strokeRect(p.x - 37, p.y - 88, 74, 24);
     ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 13px Verdana, sans-serif";
+    ctx.font = "bold 16px Verdana, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("PRESS", p.x, p.y - 73);
+    ctx.fillText("PRESS", p.x, p.y - 75);
     ctx.beginPath();
     ctx.moveTo(p.x - 8, p.y - 64);
     ctx.lineTo(p.x + 8, p.y - 64);
@@ -159,6 +181,90 @@ function drawAttackGuide(ctx) {
     ctx.lineTo(cx - 9, cyy + 10);
     ctx.stroke();
   }
+  drawCrossLane(ctx);
+  drawOffsideLine(ctx);
+  drawPressArrows(ctx);
+}
+
+function drawCrossLane(ctx) {
+  if (!state.crossTarget || !state.ball) return;
+  var bx = state.ball.x, by = state.ball.y;
+  var tx = state.crossTarget.x, ty = state.crossTarget.y;
+  ctx.strokeStyle = "rgba(55,208,196,0.9)";
+  ctx.lineWidth = 7;
+  ctx.setLineDash([14, 9]);
+  ctx.beginPath();
+  ctx.moveTo(bx, by);
+  ctx.quadraticCurveTo(bx + (tx - bx) * 0.55, Math.min(by, ty) - 72, tx, ty);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.strokeStyle = "rgba(255,255,255,0.9)";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.ellipse(tx, ty + 14, 30, 11, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = "#0e7c86";
+  ctx.fillRect(tx - 42, ty - 62, 84, 24);
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(tx - 42, ty - 62, 84, 24);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 16px Verdana, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("CROSS", tx, ty - 49);
+}
+
+function drawOffsideLine(ctx) {
+  if (!state.offsideX) return;
+  var x = state.offsideX;
+  ctx.strokeStyle = "rgba(255,255,255,0.95)";
+  ctx.lineWidth = 6;
+  ctx.setLineDash([18, 10]);
+  ctx.beginPath();
+  ctx.moveTo(x, DD.PITCH.y + 8);
+  ctx.lineTo(x, DD.PITCH.y + DD.PITCH.h - 8);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.strokeStyle = "rgba(255,230,0,0.9)";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(x + 5, DD.PITCH.y + 8);
+  ctx.lineTo(x + 5, DD.PITCH.y + DD.PITCH.h - 8);
+  ctx.stroke();
+  ctx.fillStyle = "#123a5e";
+  ctx.fillRect(x - 92, DD.PITCH.y + 150, 104, 24);
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(x - 92, DD.PITCH.y + 150, 104, 24);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 15px Verdana, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("OFFSIDE", x - 40, DD.PITCH.y + 163);
+}
+
+function drawPressArrows(ctx) {
+  var all = state.sol.concat(state.nor);
+  for (var i = 0; i < all.length; i++) {
+    var p = all[i];
+    if (!p.pressing || !state.ball) continue;
+    var ang = Math.atan2(state.ball.y - p.y, state.ball.x - p.x);
+    var ex = p.x + Math.cos(ang) * 52, ey = p.y + Math.sin(ang) * 52;
+    ctx.strokeStyle = "#e33f4e";
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(p.x + Math.cos(ang) * 26, p.y + Math.sin(ang) * 26);
+    ctx.lineTo(ex, ey);
+    ctx.stroke();
+    ctx.fillStyle = "#e33f4e";
+    ctx.beginPath();
+    ctx.moveTo(ex + Math.cos(ang) * 14, ey + Math.sin(ang) * 14);
+    ctx.lineTo(ex + Math.cos(ang + 2.6) * 13, ey + Math.sin(ang + 2.6) * 13);
+    ctx.lineTo(ex + Math.cos(ang - 2.6) * 13, ey + Math.sin(ang - 2.6) * 13);
+    ctx.closePath();
+    ctx.fill();
+  }
 }
 
 function placePlayer(p, fx, fy) {
@@ -225,6 +331,13 @@ function setupAttackScene() {
   state.controlled = state.sol[5];
   state.sol[5].stamina = 0.52;
   state.sol[6].stamina = 0.8;
+  state.sol[6].showStamina = true;
+  state.nor[3].stamina = 0.3;
+  state.nor[3].showStamina = true;
+  placePlayer(state.sol[4], 0.74, 0.54);
+  placePlayer(state.nor[1], 0.77, 0.36);
+  state.crossTarget = pitchPoint(0.75, 0.55);
+  state.offsideX = pitchPoint(0.77, 0.5).x;
   var from = pitchPoint(0.60, 0.365);
   state.ball.owner = null;
   state.ball.x = from.x; state.ball.y = from.y;
@@ -245,23 +358,23 @@ function setupGoalScene() {
   state.goalBanner = 2.2;
   state.goalT = 2.2;
   placePlayer(state.sol[5], 0.74, 0.66);
-  placePlayer(state.sol[6], 0.84, 0.60);
+  placePlayer(state.sol[6], 0.84, 0.38);
   placePlayer(state.nor[0], 0.96, 0.52);
   state.nor[0].dive = 1.0;
-  state.nor[0].diveDir = -1;
-  var gkPt = pitchPoint(0.975, 0.40);
+  state.nor[0].diveDir = 1;
+  var gkPt = pitchPoint(0.975, 0.55);
   state.nor[0].diveTargetY = gkPt.y;
   placePlayer(state.nor[1], 0.86, 0.30);
   state.controlled = state.sol[5];
   for (var i = 0; i < state.sol.length; i++) state.sol[i].celebrate = 2.6;
   DD.netRipple = 1;
-  var bp = pitchPoint(1.005, 0.44);
+  var bp = pitchPoint(1.005, 0.56);
   state.ball.owner = null;
   state.ball.x = bp.x; state.ball.y = bp.y;
-  state.ball.z = 58; state.ball.vx = 120; state.ball.vy = -10;
+  state.ball.z = 58; state.ball.vx = 120; state.ball.vy = 10;
   state.ball.trail = [];
   for (var j = 0; j < 18; j++) {
-    state.ball.trail.push({ x: bp.x - j * 15, y: bp.y + j * 2.4, z: Math.max(0, 58 - j * 3.0) });
+    state.ball.trail.push({ x: bp.x - j * 15, y: bp.y - j * 2.4, z: Math.max(0, 58 - j * 3.0) });
   }
   crowdReactsToGoal(seededRng(77));
   crowdExcitement = 3.4;
@@ -269,10 +382,11 @@ function setupGoalScene() {
 
 function setupFullTimeScene() {
   setupCoverScene();
-  state.score = { SOL: 2, NOR: 1 };
+  state.score = { SOL: 1, NOR: 1 };
   state.clock = 180;
   state.winner = "SOL";
-  state.penFinal = false;
+  state.penFinal = true;
+  state.penalties = { round: 6, sol: 3, nor: 2, turn: "NOR", t: 0, result: "SCORED" };
   state.stats.shots = { SOL: 11, NOR: 8 };
   state.stats.passes = { SOL: 84, NOR: 71 };
   state.stats.possession = { SOL: 98, NOR: 82 };

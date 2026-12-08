@@ -17,7 +17,7 @@ function drawPitch(ctx) {
   ctx.fillRect(P.x - 26, P.y - 26, P.w + 52, P.h + 52);
   var stripes = 14;
   for (var i = 0; i < stripes; i++) {
-    ctx.fillStyle = i % 2 === 0 ? "#62bd4e" : "#54ae42";
+    ctx.fillStyle = i % 2 === 0 ? "#6cc758" : "#5db84b";
     ctx.fillRect(P.x + (P.w / stripes) * i, P.y, P.w / stripes + 1, P.h);
   }
   drawMarkings(ctx);
@@ -40,6 +40,17 @@ function drawMarkings(ctx) {
   ctx.beginPath();
   ctx.arc(P.x + P.w / 2, P.y + P.h / 2, 5, 0, Math.PI * 2);
   ctx.fill();
+  ctx.strokeStyle = "rgba(255,210,63,0.85)";
+  ctx.lineWidth = 5;
+  for (var s = 0; s < 8; s++) {
+    var sa = (s / 8) * Math.PI * 2 + 0.4;
+    ctx.beginPath();
+    ctx.moveTo(P.x + P.w / 2 + Math.cos(sa) * 14, P.y + P.h / 2 + Math.sin(sa) * 14);
+    ctx.lineTo(P.x + P.w / 2 + Math.cos(sa) * 24, P.y + P.h / 2 + Math.sin(sa) * 24);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 4;
   drawBox(ctx, P.x, 1);
   drawBox(ctx, P.x + P.w, -1);
   drawCornerArcs(ctx);
@@ -129,11 +140,51 @@ function drawStands(ctx, t) {
   ctx.fillRect(0, 74, 1280, 5);
   ctx.fillRect(0, 641, 1280, 5);
   drawCrowd(ctx, t);
+  drawSunTifo(ctx, 39, 352);
+  drawAuroraTifo(ctx, 1241, 352);
   drawBanner(ctx, 270, 6, "SOLSTICE", "#f5a400", "#1a1a1a");
   drawBanner(ctx, 690, 6, "NORTHLIGHT", "#0e7c86", "#ffffff");
   drawShield(ctx, 232, 8, "#f5a400", "#1a1a1a");
   drawShield(ctx, 1012, 8, "#0e7c86", "#ffffff");
   drawBanner(ctx, 480, 672, "DERBY DAY", "#ffd23f", "#123a5e");
+}
+
+function drawSunTifo(ctx, cx, cy) {
+  ctx.strokeStyle = "#f5a400";
+  ctx.lineWidth = 7;
+  for (var i = 0; i < 8; i++) {
+    var a = (i / 8) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a) * 24, cy + Math.sin(a) * 24);
+    ctx.lineTo(cx + Math.cos(a) * 37, cy + Math.sin(a) * 37);
+    ctx.stroke();
+  }
+  ctx.fillStyle = "#ffd23f";
+  ctx.beginPath();
+  ctx.arc(cx, cy, 23, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "#f5a400";
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  ctx.fillStyle = "#f5a400";
+  ctx.beginPath();
+  ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawAuroraTifo(ctx, cx, cy) {
+  var bands = ["#7bf1a8", "#37d0c4", "#0e7c86"];
+  for (var b = 0; b < 3; b++) {
+    ctx.strokeStyle = bands[b];
+    ctx.lineWidth = 9 - b * 2;
+    ctx.beginPath();
+    for (var y = -44; y <= 44; y += 6) {
+      var x = cx - 12 + b * 12 + Math.sin((y + 44) / 88 * Math.PI * 2) * 9;
+      if (y === -44) ctx.moveTo(x, cy + y);
+      else ctx.lineTo(x, cy + y);
+    }
+    ctx.stroke();
+  }
 }
 
 function drawBanner(ctx, x, y, text, bg, fg) {

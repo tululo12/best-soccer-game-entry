@@ -1,4 +1,4 @@
-// DERBY DAY broadcast camera: follows the ball, zooms into the attacking third.
+// DERBY DAY broadcast camera: follows the ball, zooms into the attacking third and goal mouth.
 // Key declarations: broadcastCameraFollowBall, applyCamera, setShotCamera.
 "use strict";
 var DD = window.DD || (window.DD = {});
@@ -52,7 +52,7 @@ function applyCamera(ctx) {
 
 function setShotCamera(state, name) {
   if (name === "attack") state.shotCam = { x: 712, y: 290, zoom: 2.15 };
-  else if (name === "goal") state.shotCam = { x: 972, y: 330, zoom: 2.15 };
+  else if (name === "goal") state.shotCam = { x: 972, y: 345, zoom: 2.15 };
   else state.shotCam = { x: 640, y: 360, zoom: 1 };
   return state.shotCam;
 }

@@ -101,22 +101,25 @@ function drawFullTime(ctx, state) {
   ctx.fillStyle = "#ffd23f";
   ctx.fillRect(360, 392, 560, 10);
   ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 66px Verdana, sans-serif";
+  ctx.font = "bold 64px Verdana, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("FULL TIME", 640, 432);
-  ctx.font = "bold 48px Verdana, sans-serif";
-  ctx.fillText("SOL " + state.score.SOL + " - " + state.score.NOR + " NOR", 640, 476);
+  ctx.fillText("FULL TIME", 640, 430);
+  ctx.font = "bold 56px Verdana, sans-serif";
+  if (state.penFinal && state.penalties) {
+    ctx.fillText(state.score.SOL + "-" + state.score.NOR + " · PENS " + state.penalties.sol + "-" + state.penalties.nor, 640, 474);
+  } else {
+    ctx.fillText("SOL " + state.score.SOL + " - " + state.score.NOR + " NOR", 640, 474);
+  }
   ctx.fillStyle = "#ffd23f";
-  ctx.font = "bold 34px Verdana, sans-serif";
+  ctx.font = "bold 40px Verdana, sans-serif";
   var winText = state.winner === "SOL" ? "SOLSTICE WIN" : "NORTHLIGHT WIN";
-  if (state.penFinal) winText += " ON PENALTIES";
+  if (state.penFinal) winText += " ON PENS";
   ctx.fillText(winText, 640, 514);
   ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 24px Verdana, sans-serif";
+  ctx.font = "bold 27px Verdana, sans-serif";
   var poss = possessionShare(state);
-  ctx.fillText("Shots " + state.stats.shots.SOL + " - " + state.stats.shots.NOR + " · Possession " + poss + "% - " + (100 - poss) + "%", 640, 546);
-  ctx.fillText("Passes " + state.stats.passes.SOL + " - " + state.stats.passes.NOR + " · Saves " + state.stats.saves.SOL + " - " + state.stats.saves.NOR, 640, 574);
+  ctx.fillText("Shots " + state.stats.shots.SOL + "-" + state.stats.shots.NOR + " · Saves " + state.stats.saves.SOL + "-" + state.stats.saves.NOR + " · Poss " + poss + "%", 640, 548);
   ctx.fillStyle = "#2ecc40";
   ctx.fillRect(530, 588, 220, 38);
   ctx.fillStyle = "#123a5e";

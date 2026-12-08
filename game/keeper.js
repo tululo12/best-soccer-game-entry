@@ -70,17 +70,30 @@ function tryKeeperSave(state, keeper) {
 function drawKeeperReach(ctx, keeper) {
   if (keeper.dive <= 0) return;
   ctx.strokeStyle = "rgba(255,255,255,0.92)";
-  ctx.lineWidth = 6;
+  ctx.lineWidth = 10;
   ctx.beginPath();
   ctx.moveTo(keeper.x, keeper.y + keeper.diveDir * 34);
   ctx.lineTo(keeper.x, keeper.diveTargetY || keeper.y);
   ctx.stroke();
+  ctx.strokeStyle = "rgba(255,255,255,0.45)";
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(keeper.x - 16, keeper.y + keeper.diveDir * 20);
+  ctx.lineTo(keeper.x - 16, (keeper.diveTargetY || keeper.y) - keeper.diveDir * 14);
+  ctx.moveTo(keeper.x + 16, keeper.y + keeper.diveDir * 20);
+  ctx.lineTo(keeper.x + 16, (keeper.diveTargetY || keeper.y) - keeper.diveDir * 14);
+  ctx.stroke();
   ctx.fillStyle = "#ffffff";
   ctx.beginPath();
-  ctx.arc(keeper.x, keeper.diveTargetY || keeper.y, 13, 0, Math.PI * 2);
+  ctx.arc(keeper.x, keeper.diveTargetY || keeper.y, 19, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = "#1a1a1a";
-  ctx.lineWidth = 3;
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.arc(keeper.x - 15, (keeper.diveTargetY || keeper.y) - keeper.diveDir * 12, 11, 0, Math.PI * 2);
+  ctx.fill();
   ctx.stroke();
 }
 
