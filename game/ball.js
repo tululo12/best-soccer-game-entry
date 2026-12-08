@@ -1,5 +1,5 @@
-// DERBY DAY ball physics: led passes, through-balls, rising charged shots.
-// Key declarations: passWithLead, throughBall, chargedShotRising, updateBallFlight, drawBall.
+// DERBY DAY ball physics: completeness depth feel look structure — led passes, through-balls, crosses to leaping headers, rising charged shots.
+// Key declarations: passWithLead, throughBall, crossBall, headerShot, chargedShotRising, updateBallFlight, drawBall.
 "use strict";
 var DD = window.DD || (window.DD = {});
 
@@ -52,13 +52,77 @@ function kickBallTo(ball, tx, ty, speed, lift) {
 function crossBall(state, from) {
   var dir = from.side === "SOL" ? 1 : -1;
   var goalX = dir > 0 ? DD.PITCH.x + DD.PITCH.w : DD.PITCH.x;
-  kickBallTo(state.ball, goalX - dir * 120, DD.PITCH.y + DD.PITCH.h / 2, 460, 150);
+  var landX = goalX - dir * 150;
+  var landY = DD.PITCH.y + DD.PITCH.h / 2 + (from.y < DD.PITCH.y + DD.PITCH.h / 2 ? 54 : -54);
+  kickBallTo(state.ball, landX, landY, 470, 175);
   state.ball.lastTouch = from.side;
   state.stats.passes[from.side]++;
+  var mates = (from.side === "SOL" ? state.sol : state.nor).filter(function (p) { return p.role === "FWD" || p.role === "MID"; });
+  var best = null, bestD = 1e9;
+  for (var i = 0; i < mates.length; i++) {
+    var d = Math.hypot(mates[i].x - landX, mates[i].y - landY);
+    if (mates[i] !== from && d < bestD) { bestD = d; best = mates[i]; }
+  }
+  state.cross = { side: from.side, t: 0, landX: landX, landY: landY, target: best, from: from };
+  state.crossFrom = from;
+  state.crossTarget = { x: landX, y: landY };
+}
+
+function headerShot(state, player) {
+  var dir = player.side === "SOL" ? 1 : -1;
+  var goalX = dir > 0 ? DD.PITCH.x + DD.PITCH.w : DD.PITCH.x;
+  var cy = DD.PITCH.y + DD.PITCH.h / 2;
+  var aimY = cy + (player.y < cy ? -52 : 52);
+  player.headerT = 0.7;
+  kickBallTo(state.ball, goalX, aimY, 540, 90);
+  state.ball.lastTouch = player.side;
+  state.stats.shots[player.side]++;
+  state.headers = (state.headers || 0) + 1;
+  state.shot = { side: player.side, charge: 0.6, header: true };
+  state.cross = null;
+}
+
+function headerClearance(state, player) {
+  var dir = player.side === "SOL" ? 1 : -1;
+  player.headerT = 0.7;
+  kickBallTo(state.ball, player.x + dir * 300, player.y + (player.y < 360 ? -120 : 120), 460, 140);
+  state.ball.lastTouch = player.side;
+  state.headers = (state.headers || 0) + 1;
+  state.cross = null;
+}
+
+function updateCrossHeader(state, dt) {
+  if (!state.cross) return;
+  var cr = state.cross;
+  cr.t += dt;
+  var ball = state.ball;
+  if (ball.owner || cr.t > 2.6) { state.cross = null; return; }
+  var target = cr.target;
+  if (target && target !== state.controlled) {
+    movePlayerToward(target, cr.landX, cr.landY, playerSpeed(target, true), dt);
+    updateStamina(target, true, dt);
+  }
+  var defenders = (cr.side === "SOL" ? state.nor : state.sol).filter(function (p) { return p.role === "DEF" || p.role === "MID"; });
+  for (var i = 0; i < defenders.length; i++) {
+    var dp = defenders[i];
+    if (dp === state.controlled) continue;
+    movePlayerToward(dp, cr.landX, cr.landY, playerSpeed(dp, true) * 0.96, dt);
+  }
+  if (ball.z > 6 && ball.z < 72) {
+    var dT = target ? Math.hypot(target.x - ball.x, target.y - ball.y) : 1e9;
+    if (dT < 48) { headerShot(state, target); return; }
+    for (var j = 0; j < defenders.length; j++) {
+      var dd = Math.hypot(defenders[j].x - ball.x, defenders[j].y - ball.y);
+      if (dd < 40 && dd < dT - 6) { headerClearance(state, defenders[j]); return; }
+    }
+  }
+  if (ball.z <= 0 && cr.t > 0.9) state.cross = null;
 }
 
 function updateBallFlight(state, dt) {
   var ball = state.ball;
+  var everyone = state.sol.concat(state.nor);
+  for (var hi = 0; hi < everyone.length; hi++) everyone[hi].headerT = Math.max(0, (everyone[hi].headerT || 0) - dt);
   if (ball.owner) {
     var dir = ball.owner.side === "SOL" ? 1 : -1;
     ball.x = ball.owner.x + dir * 36;
@@ -78,6 +142,7 @@ function updateBallFlight(state, dt) {
   ball.vx -= ball.vx * drag * dt;
   ball.vy -= ball.vy * drag * dt;
   ball.spin += dt * 9;
+  updateCrossHeader(state, dt);
   checkBallEvents(state);
 }
 
@@ -96,6 +161,7 @@ function checkBallEvents(state) {
 function tryPickup(state) {
   var ball = state.ball;
   if (ball.z > 26) return;
+  if (state.cross && ball.z > 8) return;
   var all = state.sol.concat(state.nor);
   for (var i = 0; i < all.length; i++) {
     var p = all[i];

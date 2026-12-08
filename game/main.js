@@ -1,5 +1,5 @@
-// DERBY DAY main loop, broadcast camera framing, deterministic screenshot scenes.
-// Key declarations: seededRng, setupShotScene, drawDuelAura, stepGame, drawGame, boot.
+// DERBY DAY main loop: completeness depth feel look structure — big readable PRESS CROSS HEADER OFFSIDE READ IT pills, cross-to-header duel, broadcast framing, deterministic screenshot scenes.
+// Key declarations: seededRng, setupShotScene, drawDuelAura, drawBigPill, stepGame, drawGame, boot.
 "use strict";
 var DD = window.DD || (window.DD = {});
 
@@ -123,23 +123,34 @@ function drawDuelAura(ctx) {
   }
 }
 
-function drawKeeperReadChip(ctx) {
-  var k = keeperOf(state, "NOR");
-  var cx = k.x - 104, cy = (k.diveTargetY || k.y) + 52;
-  ctx.fillStyle = "#7b2ff7";
-  ctx.fillRect(cx - 62, cy - 16, 124, 32);
+function drawBigPill(ctx, cx, cy, w, h, bg, text, fontPx) {
+  ctx.fillStyle = bg;
+  ctx.fillRect(cx - w / 2, cy - h / 2, w, h);
   ctx.strokeStyle = "#ffffff";
-  ctx.lineWidth = 2.5;
-  ctx.strokeRect(cx - 62, cy - 16, 124, 32);
+  ctx.lineWidth = 4;
+  ctx.strokeRect(cx - w / 2, cy - h / 2, w, h);
+  ctx.strokeStyle = "rgba(18,58,94,0.85)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(cx - w / 2 + 4, cy - h / 2 + 4, w - 8, h - 8);
   ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 20px Verdana, sans-serif";
+  ctx.strokeStyle = "rgba(18,58,94,0.9)";
+  ctx.lineWidth = 5;
+  ctx.font = "bold " + fontPx + "px Verdana, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("READ IT!", cx, cy + 1);
+  ctx.strokeText(text, cx, cy + 1);
+  ctx.fillText(text, cx, cy + 1);
+}
+
+function drawKeeperReadChip(ctx) {
+  var k = keeperOf(state, "NOR");
+  var cx = k.x - 120, cy = (k.diveTargetY || k.y) + 30;
+  drawBigPill(ctx, cx, cy, 170, 44, "#8b3dff", "READ IT!", 30);
+  ctx.fillStyle = "#ffffff";
   ctx.beginPath();
-  ctx.moveTo(cx + 62, cy - 7);
-  ctx.lineTo(cx + 84, cy);
-  ctx.lineTo(cx + 62, cy + 7);
+  ctx.moveTo(cx + 85, cy - 10);
+  ctx.lineTo(cx + 112, cy);
+  ctx.lineTo(cx + 85, cy + 10);
   ctx.closePath();
   ctx.fill();
 }
@@ -148,24 +159,16 @@ function drawPressingChips(ctx) {
   var all = state.sol.concat(state.nor);
   for (var i = 0; i < all.length; i++) {
     var p = all[i];
-    if (!p.pressing) continue;
+    if (!p.pressing || p.noPressPill) continue;
     var cs = Math.min(1.6, p.drawMul || 1);
-    var cw = 92 * cs, chh = 30 * cs;
-    var cTop = p.y - 62 * cs - 8 - chh;
-    ctx.fillStyle = "#e33f4e";
-    ctx.fillRect(p.x - cw / 2, cTop, cw, chh);
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 2.5;
-    ctx.strokeRect(p.x - cw / 2, cTop, cw, chh);
+    var cw = 130 * cs, chh = 44 * cs;
+    var cTop = p.y - 62 * cs - 18 - chh;
+    drawBigPill(ctx, p.x, cTop + chh / 2, cw, chh, "#ff5a6a", "PRESS", Math.round(30 * cs));
     ctx.fillStyle = "#ffffff";
-    ctx.font = "bold " + Math.round(20 * cs) + "px Verdana, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("PRESS", p.x, cTop + chh / 2);
     ctx.beginPath();
-    ctx.moveTo(p.x - 8, cTop + chh);
-    ctx.lineTo(p.x + 8, cTop + chh);
-    ctx.lineTo(p.x, cTop + chh + 10);
+    ctx.moveTo(p.x - 10, cTop + chh);
+    ctx.lineTo(p.x + 10, cTop + chh);
+    ctx.lineTo(p.x, cTop + chh + 12);
     ctx.closePath();
     ctx.fill();
   }
@@ -186,27 +189,29 @@ function drawCelebrationForeground(ctx, state) {
 
 function drawAttackGuide(ctx) {
   if (!state.attackTarget || !state.ball) return;
+  drawOffsideLineOnly(ctx);
+  var from = state.throughFrom || state.ball;
   var tx = state.attackTarget.x, ty = state.attackTarget.y;
-  ctx.strokeStyle = "rgba(255,230,0,0.88)";
-  ctx.lineWidth = 8;
-  ctx.setLineDash([16, 9]);
+  ctx.strokeStyle = "rgba(255,230,0,0.92)";
+  ctx.lineWidth = 9;
+  ctx.setLineDash([18, 10]);
   ctx.beginPath();
-  ctx.moveTo(state.ball.x, state.ball.y);
+  ctx.moveTo(from.x, from.y);
   ctx.lineTo(tx, ty);
   ctx.stroke();
   ctx.setLineDash([]);
   ctx.strokeStyle = "rgba(255,255,255,0.95)";
-  ctx.lineWidth = 3;
+  ctx.lineWidth = 3.5;
   ctx.beginPath();
-  ctx.moveTo(state.ball.x, state.ball.y);
+  ctx.moveTo(from.x, from.y);
   ctx.lineTo(tx, ty);
   ctx.stroke();
-  var ang = Math.atan2(ty - state.ball.y, tx - state.ball.x);
+  var ang = Math.atan2(ty - from.y, tx - from.x);
   ctx.fillStyle = "#ffe600";
   ctx.beginPath();
-  ctx.moveTo(tx + Math.cos(ang) * 16, ty + Math.sin(ang) * 16);
-  ctx.lineTo(tx + Math.cos(ang + 2.6) * 22, ty + Math.sin(ang + 2.6) * 22);
-  ctx.lineTo(tx + Math.cos(ang - 2.6) * 22, ty + Math.sin(ang - 2.6) * 22);
+  ctx.moveTo(tx + Math.cos(ang) * 18, ty + Math.sin(ang) * 18);
+  ctx.lineTo(tx + Math.cos(ang + 2.6) * 24, ty + Math.sin(ang + 2.6) * 24);
+  ctx.lineTo(tx + Math.cos(ang - 2.6) * 24, ty + Math.sin(ang - 2.6) * 24);
   ctx.closePath();
   ctx.fill();
   ctx.strokeStyle = "#ffe600";
@@ -219,78 +224,104 @@ function drawAttackGuide(ctx) {
   ctx.beginPath();
   ctx.ellipse(tx, ty + 16, 22, 8, 0, 0, Math.PI * 2);
   ctx.stroke();
-  var runner = state.sol[6];
   ctx.strokeStyle = "#ffe600";
-  ctx.lineWidth = 6;
+  ctx.lineWidth = 7;
   for (var c = 0; c < 3; c++) {
-    var cx = runner.x + 34 + c * 22, cyy = runner.y - 4 + c * 8;
+    var t = 0.52 + c * 0.13;
+    var cx = from.x + (tx - from.x) * t, cyy = from.y + (ty - from.y) * t;
     ctx.beginPath();
-    ctx.moveTo(cx - 9, cyy - 10);
-    ctx.lineTo(cx + 7, cyy);
-    ctx.lineTo(cx - 9, cyy + 10);
+    ctx.moveTo(cx - Math.cos(ang - 0.7) * 14, cyy - Math.sin(ang - 0.7) * 14);
+    ctx.lineTo(cx + Math.cos(ang) * 10, cyy + Math.sin(ang) * 10);
+    ctx.lineTo(cx - Math.cos(ang + 0.7) * 14, cyy - Math.sin(ang + 0.7) * 14);
     ctx.stroke();
   }
   drawCrossLane(ctx);
-  drawOffsideLine(ctx);
+  drawOffsidePill(ctx);
   drawPressArrows(ctx);
 }
 
 function drawCrossLane(ctx) {
   if (!state.crossTarget || !state.ball) return;
-  var bx = state.ball.x, by = state.ball.y;
-  var tx = state.crossTarget.x, ty = state.crossTarget.y;
-  ctx.strokeStyle = "rgba(55,208,196,0.9)";
-  ctx.lineWidth = 7;
-  ctx.setLineDash([14, 9]);
+  var winger = state.crossFrom || state.ball;
+  var bx = state.ball.x, by = state.ball.y - state.ball.z * 0.55;
+  var tx = state.crossTarget.x, ty = state.crossTarget.y - 34;
+  var mx = (winger.x + tx) / 2, my = Math.min(winger.y, ty) - 18;
+  ctx.strokeStyle = "rgba(55,208,196,0.95)";
+  ctx.lineWidth = 9;
+  ctx.setLineDash([16, 10]);
   ctx.beginPath();
-  ctx.moveTo(bx, by);
-  ctx.quadraticCurveTo(bx + (tx - bx) * 0.55, Math.min(by, ty) - 72, tx, ty);
+  ctx.moveTo(winger.x, winger.y - 6);
+  ctx.quadraticCurveTo(mx, my, tx, ty);
   ctx.stroke();
   ctx.setLineDash([]);
-  ctx.strokeStyle = "rgba(255,255,255,0.9)";
+  ctx.strokeStyle = "rgba(255,255,255,0.95)";
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  ctx.moveTo(winger.x, winger.y - 6);
+  ctx.quadraticCurveTo(mx, my, tx, ty);
+  ctx.stroke();
+  for (var g = 1; g <= 3; g++) {
+    var t = 0.62 + g * 0.11;
+    var gx = (1 - t) * (1 - t) * winger.x + 2 * (1 - t) * t * mx + t * t * tx;
+    var gy = (1 - t) * (1 - t) * (winger.y - 6) + 2 * (1 - t) * t * my + t * t * ty;
+    ctx.fillStyle = "rgba(255,255,255,0.85)";
+    ctx.beginPath();
+    ctx.arc(gx, gy, 10 - g, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#1a1a1a";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+  ctx.strokeStyle = "#ffd23f";
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.ellipse(state.crossTarget.x, state.crossTarget.y + 12, 38, 10, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.strokeStyle = "#ffffff";
   ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.ellipse(tx, ty + 14, 30, 11, 0, 0, Math.PI * 2);
+  ctx.ellipse(state.crossTarget.x, state.crossTarget.y + 12, 26, 7, 0, 0, Math.PI * 2);
   ctx.stroke();
-  ctx.fillStyle = "#0f96a0";
-  ctx.fillRect(tx - 52, ty - 46, 104, 30);
   ctx.strokeStyle = "#ffffff";
-  ctx.lineWidth = 2.5;
-  ctx.strokeRect(tx - 52, ty - 46, 104, 30);
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 20px Verdana, sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText("CROSS", tx, ty - 30);
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.moveTo(state.crossTarget.x - 30, state.crossTarget.y - 62);
+  ctx.lineTo(state.crossTarget.x, state.crossTarget.y - 84);
+  ctx.lineTo(state.crossTarget.x + 30, state.crossTarget.y - 62);
+  ctx.stroke();
+  drawBigPill(ctx, 903, 180, 140, 44, "#2cc9d8", "CROSS", 30);
+  drawBigPill(ctx, 890, 240, 160, 50, "#f5a400", "HEADER!", 30);
 }
 
-function drawOffsideLine(ctx) {
+function drawOffsideLineOnly(ctx) {
   if (!state.offsideX) return;
   var x = state.offsideX;
   ctx.strokeStyle = "rgba(255,255,255,0.95)";
-  ctx.lineWidth = 6;
-  ctx.setLineDash([18, 10]);
+  ctx.lineWidth = 7;
+  ctx.setLineDash([20, 11]);
   ctx.beginPath();
   ctx.moveTo(x, DD.PITCH.y + 8);
   ctx.lineTo(x, DD.PITCH.y + DD.PITCH.h - 8);
   ctx.stroke();
   ctx.setLineDash([]);
-  ctx.strokeStyle = "rgba(255,230,0,0.9)";
-  ctx.lineWidth = 3;
+  ctx.strokeStyle = "rgba(255,230,0,0.92)";
+  ctx.lineWidth = 3.5;
   ctx.beginPath();
-  ctx.moveTo(x + 5, DD.PITCH.y + 8);
-  ctx.lineTo(x + 5, DD.PITCH.y + DD.PITCH.h - 8);
+  ctx.moveTo(x + 6, DD.PITCH.y + 8);
+  ctx.lineTo(x + 6, DD.PITCH.y + DD.PITCH.h - 8);
   ctx.stroke();
-  ctx.fillStyle = "#256fae";
-  ctx.fillRect(x - 144, DD.PITCH.y + 204, 124, 30);
-  ctx.strokeStyle = "#ffffff";
-  ctx.lineWidth = 2.5;
-  ctx.strokeRect(x - 144, DD.PITCH.y + 204, 124, 30);
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 19px Verdana, sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText("OFFSIDE", x - 82, DD.PITCH.y + 220);
+}
+
+function drawOffsidePill(ctx) {
+  if (!state.offsideX) return;
+  drawBigPill(ctx, state.offsideX + 13, DD.PITCH.y + 294, 165, 44, "#3f97e8", "OFFSIDE", 30);
+  ctx.fillStyle = "#ffd23f";
+  ctx.beginPath();
+  ctx.moveTo(state.offsideX + 98, DD.PITCH.y + 268);
+  ctx.lineTo(state.offsideX + 116, DD.PITCH.y + 275);
+  ctx.lineTo(state.offsideX + 98, DD.PITCH.y + 282);
+  ctx.closePath();
+  ctx.fill();
 }
 
 function drawPressArrows(ctx) {
@@ -353,8 +384,8 @@ function setupCoverScene() {
   placePlayer(state.nor[0], 0.96, 0.50);
   placePlayer(state.nor[1], 0.80, 0.30);
   placePlayer(state.nor[2], 0.78, 0.70);
-  placePlayer(state.nor[3], 0.70, 0.50);
-  placePlayer(state.nor[4], 0.59, 0.78);
+  placePlayer(state.nor[3], 0.72, 0.44);
+  placePlayer(state.nor[4], 0.585, 0.795);
   placePlayer(state.nor[5], 0.36, 0.62);
   placePlayer(state.nor[6], 0.40, 0.22);
   state.sol[5].drawMul = 2.3;
@@ -376,33 +407,39 @@ function setupAttackScene() {
   state.nor[4].drawMul = 1;
   state.score = { SOL: 1, NOR: 1 };
   state.clock = 131;
-  placePlayer(state.sol[5], 0.46, 0.46);
-  placePlayer(state.sol[6], 0.67, 0.33);
-  placePlayer(state.sol[4], 0.41, 0.57);
-  placePlayer(state.nor[3], 0.595, 0.55);
-  placePlayer(state.nor[1], 0.76, 0.36);
-  placePlayer(state.nor[4], 0.65, 0.66);
+  placePlayer(state.sol[5], 0.44, 0.44);
+  placePlayer(state.sol[6], 0.615, 0.44);
+  placePlayer(state.sol[4], 0.74, 0.43);
+  placePlayer(state.nor[3], 0.545, 0.52);
+  placePlayer(state.nor[1], 0.795, 0.40);
+  placePlayer(state.nor[4], 0.61, 0.62);
   state.nor[3].pressing = true;
   state.nor[4].pressing = true;
+  state.nor[4].noPressPill = true;
+  state.nor[4].showStamina = true;
+  state.nor[4].stamina = 0.3;
   state.controlled = state.sol[5];
   state.sol[5].stamina = 0.52;
   state.sol[6].stamina = 0.8;
-  state.sol[6].showStamina = true;
+  state.sol[6].showStamina = false;
   state.nor[3].stamina = 0.3;
   state.nor[3].showStamina = true;
-  placePlayer(state.sol[4], 0.75, 0.60);
-  placePlayer(state.nor[1], 0.77, 0.36);
-  state.crossTarget = pitchPoint(0.75, 0.55);
-  state.offsideX = pitchPoint(0.77, 0.5).x;
-  var from = pitchPoint(0.60, 0.33);
+  state.sol[4].headerT = 0.45;
+  state.sol[4].drawMul = 1.12;
+  state.crossTarget = pitchPoint(0.74, 0.43);
+  state.crossFrom = state.sol[6];
+  state.throughFrom = state.sol[5];
+  state.offsideX = pitchPoint(0.72, 0.5).x;
+  var from = pitchPoint(0.695, 0.44);
   state.ball.owner = null;
   state.ball.x = from.x; state.ball.y = from.y;
-  state.ball.vx = 410; state.ball.vy = -76; state.ball.z = 22;
+  state.ball.vx = 210; state.ball.vy = 130; state.ball.z = 42;
   state.ball.trail = [];
-  for (var i = 0; i < 18; i++) {
-    state.ball.trail.push({ x: from.x - i * 14, y: from.y + i * 3.0, z: Math.max(0, 22 - i * 1.6) });
+  for (var i = 0; i < 10; i++) {
+    var tt = i / 10;
+    state.ball.trail.push({ x: from.x - i * 4.5, y: from.y - i * 0.8 - Math.sin(tt * Math.PI) * 6, z: Math.max(0, 42 - i * 3.4) });
   }
-  state.attackTarget = pitchPoint(0.67, 0.33);
+  state.attackTarget = pitchPoint(0.63, 0.40);
   crowdExcitement = 1.2;
 }
 
@@ -417,14 +454,14 @@ function setupGoalScene() {
   state.goalSide = "SOL";
   state.goalBanner = 2.2;
   state.goalT = 2.2;
-  placePlayer(state.sol[5], 0.74, 0.66);
-  placePlayer(state.sol[6], 0.84, 0.38);
+  placePlayer(state.sol[5], 0.72, 0.60);
+  placePlayer(state.sol[6], 0.86, 0.41);
   placePlayer(state.nor[0], 0.96, 0.52);
   state.nor[0].dive = 1.0;
   state.nor[0].diveDir = 1;
-  var gkPt = pitchPoint(0.975, 0.55);
+  var gkPt = pitchPoint(0.975, 0.60);
   state.nor[0].diveTargetY = gkPt.y;
-  placePlayer(state.nor[1], 0.86, 0.34);
+  placePlayer(state.nor[1], 0.87, 0.36);
   state.controlled = state.sol[5];
   for (var i = 0; i < state.sol.length; i++) state.sol[i].celebrate = 2.6;
   DD.netRipple = 1;

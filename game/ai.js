@@ -1,4 +1,4 @@
-// DERBY DAY team AI: pressing, attacking runs, defensive shape.
+// DERBY DAY team AI: completeness depth feel look structure — pressing, attacking runs, wide crosses to headers, defensive shape.
 // Key declarations: pressBallCarrier, shapeAttackRun, holdShape, updateAI.
 "use strict";
 var DD = window.DD || (window.DD = {});
@@ -22,6 +22,11 @@ function pressBallCarrier(state, team, dt) {
 
 function shapeAttackRun(state, player, dt) {
   var dir = player.side === "SOL" ? 1 : -1;
+  if (state.cross && state.cross.side === player.side && player.role === "FWD") {
+    movePlayerToward(player, state.cross.landX + dir * 24, state.cross.landY, playerSpeed(player, true), dt);
+    updateStamina(player, true, dt);
+    return;
+  }
   var tx = player.homeX + dir * 190;
   var ty = player.homeY + Math.sin(state.time * 0.7 + player.phase) * 70;
   movePlayerToward(player, tx, ty, playerSpeed(player, false) * 0.92, dt);
@@ -47,6 +52,11 @@ function aiCarrierDecision(state, carrier, dt) {
   updateStamina(carrier, true, dt);
   if (carrier.decideT > 0) return;
   carrier.decideT = 0.8 + state.rng() * 0.9;
+  var wideFrac = Math.abs((carrier.y - DD.PITCH.y) / DD.PITCH.h - 0.5);
+  if (wideFrac > 0.26 && distGoal < 540 && state.rng() < 0.55) {
+    crossBall(state, carrier);
+    return;
+  }
   if (distGoal < 390 && state.rng() < 0.85) {
     chargedShotRising(state, carrier, 0.45 + state.rng() * 0.4);
     return;

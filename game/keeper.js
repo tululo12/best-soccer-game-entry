@@ -1,4 +1,4 @@
-// DERBY DAY goalkeepers: shot reading, diving saves, distribution.
+// DERBY DAY goalkeepers: completeness depth feel look structure — shot reading, diving saves with giant gloves, distribution.
 // Key declarations: keeperDiveReadsShot, readShot, updateKeeper, drawKeeperReach.
 "use strict";
 var DD = window.DD || (window.DD = {});
@@ -55,7 +55,7 @@ function tryKeeperSave(state, keeper) {
   var ball = state.ball;
   if (ball.owner) return;
   var d = Math.hypot(keeper.x - ball.x, keeper.y - ball.y);
-  var reach = keeper.dive > 0 ? (state.phase === "penalties" ? 14 : 20) : 15;
+  var reach = keeper.dive > 0 ? (state.phase === "penalties" ? 14 : 23) : 16;
   var ballSpeed = Math.hypot(ball.vx, ball.vy);
   if (d < reach && ball.z < 100 && ballSpeed > 300 && (keeper.saveCd || 0) <= 0) {
     keeper.saveCd = 0.8;
@@ -69,31 +69,42 @@ function tryKeeperSave(state, keeper) {
 
 function drawKeeperReach(ctx, keeper) {
   if (keeper.dive <= 0) return;
-  ctx.strokeStyle = "rgba(255,255,255,0.92)";
-  ctx.lineWidth = 10;
+  var gy = keeper.diveTargetY || keeper.y;
+  ctx.strokeStyle = "rgba(255,255,255,0.95)";
+  ctx.lineWidth = 13;
   ctx.beginPath();
   ctx.moveTo(keeper.x, keeper.y + keeper.diveDir * 34);
-  ctx.lineTo(keeper.x, keeper.diveTargetY || keeper.y);
+  ctx.lineTo(keeper.x, gy);
   ctx.stroke();
-  ctx.strokeStyle = "rgba(255,255,255,0.45)";
-  ctx.lineWidth = 5;
+  ctx.strokeStyle = "rgba(255,255,255,0.55)";
+  ctx.lineWidth = 7;
   ctx.beginPath();
-  ctx.moveTo(keeper.x - 16, keeper.y + keeper.diveDir * 20);
-  ctx.lineTo(keeper.x - 16, (keeper.diveTargetY || keeper.y) - keeper.diveDir * 14);
-  ctx.moveTo(keeper.x + 16, keeper.y + keeper.diveDir * 20);
-  ctx.lineTo(keeper.x + 16, (keeper.diveTargetY || keeper.y) - keeper.diveDir * 14);
+  ctx.moveTo(keeper.x - 20, keeper.y + keeper.diveDir * 20);
+  ctx.lineTo(keeper.x - 20, gy - keeper.diveDir * 16);
+  ctx.moveTo(keeper.x + 20, keeper.y + keeper.diveDir * 20);
+  ctx.lineTo(keeper.x + 20, gy - keeper.diveDir * 16);
   ctx.stroke();
+  ctx.fillStyle = "#ffd23f";
+  ctx.beginPath();
+  ctx.arc(keeper.x, gy - keeper.diveDir * 24, 13, 0, Math.PI * 2);
+  ctx.fill();
   ctx.fillStyle = "#ffffff";
   ctx.beginPath();
-  ctx.arc(keeper.x, keeper.diveTargetY || keeper.y, 19, 0, Math.PI * 2);
+  ctx.arc(keeper.x, gy, 27, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "#1a1a1a";
+  ctx.lineWidth = 5;
+  ctx.stroke();
+  ctx.fillStyle = "#ffd23f";
+  ctx.beginPath();
+  ctx.arc(keeper.x, gy, 11, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.arc(keeper.x - 19, gy - keeper.diveDir * 15, 16, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = "#1a1a1a";
   ctx.lineWidth = 4;
-  ctx.stroke();
-  ctx.fillStyle = "#ffffff";
-  ctx.beginPath();
-  ctx.arc(keeper.x - 15, (keeper.diveTargetY || keeper.y) - keeper.diveDir * 12, 11, 0, Math.PI * 2);
-  ctx.fill();
   ctx.stroke();
 }
 

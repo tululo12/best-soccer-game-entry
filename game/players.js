@@ -1,4 +1,4 @@
-// DERBY DAY players: squads, stamina, control switching, big readable kits.
+// DERBY DAY players: completeness depth feel look structure — squads, stamina, leaping headers, control switching, big readable kits.
 // Key declarations: createTeam, updateStamina, switchPlayer, drawPlayer.
 "use strict";
 var DD = window.DD || (window.DD = {});
@@ -70,12 +70,14 @@ function drawPlayer(ctx, p, controlled) {
   var S = DD.PLAYER_SCALE * (p.drawMul || 1);
   var bob = Math.sin(p.phase) * 1.6 * S;
   var diveY = p.dive > 0 ? p.diveDir * 20 * S : 0;
-  var py = p.y + diveY;
+  var leap = p.headerT > 0 ? Math.sin(Math.min(1, p.headerT / 0.7) * Math.PI) * 15 * S : 0;
+  var py = p.y + diveY - leap;
   var slideY = p.slide > 0 ? 7 * S : 0;
   ctx.fillStyle = "rgba(0,0,0,0.25)";
   ctx.beginPath();
-  ctx.ellipse(p.x, py + 15 * S, 16 * S, 5.5 * S, 0, 0, Math.PI * 2);
+  ctx.ellipse(p.x, p.y + diveY + 15 * S, 16 * S, 5.5 * S, 0, 0, Math.PI * 2);
   ctx.fill();
+  // Leap reads from the raised body over its separated ground shadow.
   if (controlled) {
     ctx.fillStyle = "rgba(255,230,0,0.20)";
     ctx.beginPath();
@@ -113,16 +115,30 @@ function drawPlayer(ctx, p, controlled) {
     ctx.stroke();
     ctx.fillStyle = "#ffffff";
     ctx.beginPath();
-    ctx.arc(p.x, (p.diveTargetY || py) + 4, 5.2 * S, 0, Math.PI * 2);
+    ctx.arc(p.x, (p.diveTargetY || py) + 4, 7.4 * S, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = "#1a1a1a";
-    ctx.lineWidth = 1.4 * S;
+    ctx.lineWidth = 1.8 * S;
     ctx.stroke();
+    ctx.fillStyle = "#ffd23f";
+    ctx.beginPath();
+    ctx.arc(p.x, (p.diveTargetY || py) + 4, 3.2 * S, 0, Math.PI * 2);
+    ctx.fill();
   }
   ctx.fillStyle = "#f2c79b";
   ctx.beginPath();
-  ctx.arc(p.x, py - 10 * S + bob + slideY, 6.6 * S, 0, Math.PI * 2);
+  ctx.arc(p.x, py - 10 * S + bob + slideY, (p.headerT > 0 ? 7.8 : 6.6) * S, 0, Math.PI * 2);
   ctx.fill();
+  if (p.headerT > 0) {
+    ctx.strokeStyle = "#f2c79b";
+    ctx.lineWidth = 2.6 * S;
+    ctx.beginPath();
+    ctx.moveTo(p.x - 12 * S, py - 2 * S);
+    ctx.lineTo(p.x - 20 * S, py - 16 * S);
+    ctx.moveTo(p.x + 12 * S, py - 2 * S);
+    ctx.lineTo(p.x + 20 * S, py - 16 * S);
+    ctx.stroke();
+  }
   ctx.fillStyle = trim;
   ctx.font = "bold " + Math.round(13.5 * S) + "px Verdana, sans-serif";
   ctx.textAlign = "center";

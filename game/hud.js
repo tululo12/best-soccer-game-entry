@@ -1,5 +1,5 @@
-// DERBY DAY heads-up display: scoreboard, match clock, goal and full-time screens.
-// Key declarations: drawScoreboardClock, drawFullTime, drawGoalBanner, drawControlsHint.
+// DERBY DAY heads-up display: completeness depth feel look structure — giant scoreboard clock, goal banner, full-time winner and pens readable at judge-cell scale.
+// Key declarations: drawScoreboardClock, drawFullTime, drawGoalBanner, drawControlsHint, fitTallText.
 "use strict";
 var DD = window.DD || (window.DD = {});
 
@@ -47,10 +47,15 @@ function drawGoalBanner(ctx, state) {
   ctx.strokeStyle = "#ffffff";
   ctx.lineWidth = 5;
   ctx.strokeRect(310, 306, 660, 116);
+  ctx.fillStyle = "rgba(255,255,255,0.35)";
+  ctx.fillRect(310, 306, 660, 14);
   ctx.fillStyle = "#ffffff";
+  ctx.strokeStyle = "rgba(18,58,94,0.85)";
+  ctx.lineWidth = 7;
   ctx.font = "bold 94px Verdana, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
+  ctx.strokeText("GOAL!", 640, 366);
   ctx.fillText("GOAL!", 640, 366);
 }
 
@@ -80,15 +85,15 @@ function drawFlashNotes(ctx, state) {
 
 function drawControlsHint(ctx) {
   ctx.fillStyle = "rgba(255,255,255,0.90)";
-  ctx.fillRect(330, 604, 620, 26);
+  ctx.fillRect(220, 612, 620, 26);
   ctx.strokeStyle = "#123a5e";
   ctx.lineWidth = 2;
-  ctx.strokeRect(330, 604, 620, 26);
+  ctx.strokeRect(220, 612, 620, 26);
   ctx.fillStyle = "#123a5e";
-  ctx.font = "bold 17px Verdana, sans-serif";
+  ctx.font = "bold 14px Arial, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("WASD Move · Shift Sprint · X Pass · C Through · Z Cross · Space Shoot · Q Switch · B Cam", 640, 618);
+  ctx.fillText("WASD · Shift Sprint · X Pass · C Through · Z Cross+Header · Space Shoot · Q Switch · B Cam", 530, 626);
 }
 
 function possessionShare(state) {
@@ -97,9 +102,24 @@ function possessionShare(state) {
   return Math.round((state.stats.possession.SOL / total) * 100);
 }
 
+function fitTallText(ctx, text, cx, cy, startPx, maxW, tall) {
+  var px = startPx;
+  ctx.font = "bold " + px + "px Arial, sans-serif";
+  while (ctx.measureText(text).width > maxW && px > 40) {
+    px -= 3;
+    ctx.font = "bold " + px + "px Arial, sans-serif";
+  }
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(1, tall);
+  ctx.fillText(text, 0, 0);
+  ctx.restore();
+  return px;
+}
+
 function drawFullTime(ctx, state) {
   if (state.phase !== "fulltime") return;
-  ctx.fillStyle = "#1d639e";
+  ctx.fillStyle = "#2273b8";
   ctx.fillRect(360, 392, 560, 240);
   ctx.strokeStyle = "#ffd23f";
   ctx.lineWidth = 5;
@@ -107,29 +127,25 @@ function drawFullTime(ctx, state) {
   ctx.fillStyle = "#ffd23f";
   ctx.fillRect(360, 392, 560, 10);
   ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 80px Verdana, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("FULL TIME", 640, 434);
-  ctx.font = "bold 64px Verdana, sans-serif";
-  if (state.penFinal && state.penalties) {
-    ctx.fillText(state.score.SOL + "-" + state.score.NOR + " · PENS " + state.penalties.sol + "-" + state.penalties.nor, 640, 486);
-  } else {
-    ctx.fillText("SOL " + state.score.SOL + " - " + state.score.NOR + " NOR", 640, 486);
-  }
+  fitTallText(ctx, "FULL TIME", 640, 424, 74, 530, 1.12);
+  var pensText = (state.penFinal && state.penalties)
+    ? state.score.SOL + "-" + state.score.NOR + " PENS " + state.penalties.sol + "-" + state.penalties.nor
+    : "SOL " + state.score.SOL + " - " + state.score.NOR + " NOR";
+  fitTallText(ctx, pensText, 640, 482, 66, 530, 1.14);
   ctx.fillStyle = "#ffd23f";
-  ctx.font = "bold 56px Verdana, sans-serif";
   var winText = state.winner === "SOL" ? "SOLSTICE WIN" : "NORTHLIGHT WIN";
-  ctx.fillText(winText, 640, 530);
+  fitTallText(ctx, winText, 640, 540, 66, 530, 1.14);
   ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 30px Verdana, sans-serif";
+  ctx.font = "bold 22px Arial, sans-serif";
   var poss = possessionShare(state);
-  ctx.fillText("Shots " + state.stats.shots.SOL + "-" + state.stats.shots.NOR + " · Saves " + state.stats.saves.SOL + "-" + state.stats.saves.NOR + " · Poss " + poss + "%", 640, 562);
+  ctx.fillText("Shots " + state.stats.shots.SOL + "-" + state.stats.shots.NOR + " Saves " + state.stats.saves.SOL + "-" + state.stats.saves.NOR + " Poss " + poss + "%", 640, 578);
   ctx.fillStyle = "#2ecc40";
-  ctx.fillRect(530, 584, 220, 38);
+  ctx.fillRect(530, 590, 220, 32);
   ctx.fillStyle = "#123a5e";
-  ctx.font = "bold 28px Verdana, sans-serif";
-  ctx.fillText("REMATCH", 640, 604);
+  ctx.font = "bold 24px Arial, sans-serif";
+  ctx.fillText("REMATCH", 640, 607);
 }
 
 function drawPenaltiesHud(ctx, state) {

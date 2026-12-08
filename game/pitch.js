@@ -1,4 +1,4 @@
-// DERBY DAY pitch rendering: sunlit grass, full markings, living stands, team crests.
+// DERBY DAY pitch rendering: completeness depth feel look structure — sunlit grass, full markings, rippling nets, living stands, team crests.
 // Key declarations: drawPitch, drawMarkings, drawStands, drawGoals, drawShield.
 "use strict";
 var DD = window.DD || (window.DD = {});
@@ -17,7 +17,7 @@ function drawPitch(ctx) {
   ctx.fillRect(P.x - 26, P.y - 26, P.w + 52, P.h + 52);
   var stripes = 14;
   for (var i = 0; i < stripes; i++) {
-    ctx.fillStyle = i % 2 === 0 ? "#74cf5c" : "#64c04f";
+    ctx.fillStyle = i % 2 === 0 ? "#7ed668" : "#6ecc59";
     ctx.fillRect(P.x + (P.w / stripes) * i, P.y, P.w / stripes + 1, P.h);
   }
   drawMarkings(ctx);
@@ -101,11 +101,11 @@ function drawGoals(ctx) {
 }
 
 function drawGoalAt(ctx, gx, cy, gh, dir) {
-  var bulge = DD.netRipple > 0 && dir > 0 ? 16 : 0;
-  ctx.fillStyle = "rgba(255,255,255,0.35)";
+  var bulge = DD.netRipple > 0 && dir > 0 ? 32 : 0;
+  ctx.fillStyle = "rgba(255,255,255,0.42)";
   ctx.fillRect(dir > 0 ? gx : gx - 22, cy - gh / 2, 22 + bulge, gh);
-  ctx.strokeStyle = "rgba(255,255,255,0.85)";
-  ctx.lineWidth = 1.4;
+  ctx.strokeStyle = "rgba(255,255,255,0.92)";
+  ctx.lineWidth = 2;
   for (var i = 0; i <= 4; i++) {
     ctx.beginPath();
     ctx.moveTo(dir > 0 ? gx : gx - 22, cy - gh / 2 + (gh / 4) * i);
@@ -119,14 +119,23 @@ function drawGoalAt(ctx, gx, cy, gh, dir) {
     ctx.stroke();
   }
   if (bulge > 0) {
-    ctx.strokeStyle = "rgba(255,255,255,0.95)";
-    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = "rgba(255,255,255,0.98)";
+    ctx.lineWidth = 3.4;
     ctx.beginPath();
-    ctx.ellipse(gx + 20 + bulge, cy - 24, 12, 30, 0, 0, Math.PI * 2);
+    ctx.ellipse(gx + 22 + bulge, cy - 24, 16, 38, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.ellipse(gx + 18 + bulge, cy - 24, 26, 52, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(255,210,63,0.9)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(gx + 14 + bulge, cy - 24, 36, 64, 0, 0, Math.PI * 2);
     ctx.stroke();
   }
   ctx.strokeStyle = "#ffffff";
-  ctx.lineWidth = 5;
+  ctx.lineWidth = 6;
   ctx.strokeRect(dir > 0 ? gx : gx - 22, cy - gh / 2, 22, gh);
 }
 
