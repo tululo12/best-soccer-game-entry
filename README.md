@@ -6,7 +6,9 @@
 
 A complete 7v7 soccer derby in a sunlit stadium: Solstice (amber) vs Northlight (teal).
 Shape attacks instead of chasing the ball — led passes into space, through-balls that split
-the line, crosses, and charged shots that rise toward the corner while diving keepers read them.
+the line, wide crosses that curl to a leaping header in the box, and charged shots that rise
+toward the corner while diving keepers read them. Every system announces itself in giant
+on-pitch labels — PRESS, CROSS, HEADER!, OFFSIDE, READ IT! — readable at a glance.
 
 ## How to play
 
@@ -16,15 +18,16 @@ Open `game/index.html` in a desktop browser. Keyboard and mouse:
 - **Shift** — sprint (drains stamina; the bar above the player turns red when tired)
 - **X** — pass with lead toward your aim direction
 - **C** — through-ball into space behind the defence
-- **Z** — cross toward the far post
+- **Z** — cross toward the far post; your nearest forward sprints in, leaps and heads it at goal (defenders can head it clear)
 - **Hold Space, release** — charged shot; full charge flies harder but can sail over
 - **Q** — switch to the teammate nearest the ball
 - **V** — slide tackle (wins the ball clean or concedes a foul and a free kick)
 - **B** — toggle the broadcast camera (it follows the ball and zooms into the attacking third)
 
 Teammates make runs and press the ball carrier; opponents press and hold their shape.
-The attacking view marks the through-ball lane, the cross lane to the far post and the
-offside line, with stamina bars on the sprinters and pressers. The cover view opens on a
+Wide carriers cross for a header duel in the box. The attacking view marks the through-ball
+lane, the curling cross arc to the leaping header and the offside line, with stamina bars on
+the sprinters and pressers. The cover view opens on a
 foreground derby duel — Solstice's number 9 shielding the ball under a sun burst while
 Northlight's presser closes in beneath aurora arcs, stamina bar already red.
 The match clock runs 0' to 90' over 2, 3 or 5 real minutes. At full time you get the
@@ -40,7 +43,7 @@ penalty shootout. Sound is synthesized live (whistle, kicks, crowd roar) — no 
 - A sun tifo for Solstice and aurora ribbons for Northlight in the stands, so the derby
   reads at a glance; the full-time screen shows a drawn match and its penalty score together
   under a giant winner line, and fast balls carry a speed streak so their pace reads
-- Diving goalkeepers who read the shot, stamina that rewards pacing your sprints
+- Diving goalkeepers with giant gloves who read the shot, leaping headers from crosses, stamina that rewards pacing your sprints
 - A broadcast camera that follows the ball and zooms into the attacking third, so runs,
   pressing and the keeper's dive stay big and readable; team crests and banners name the derby
 
