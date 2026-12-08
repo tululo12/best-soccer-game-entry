@@ -127,16 +127,21 @@ function drawPlayer(ctx, p, controlled) {
   }
   ctx.fillStyle = "#f2c79b";
   ctx.beginPath();
-  ctx.arc(p.x, py - 10 * S + bob + slideY, (p.headerT > 0 ? 7.8 : 6.6) * S, 0, Math.PI * 2);
+  ctx.arc(p.x, py - 10 * S + bob + slideY, (p.headerT > 0 ? 8.6 : 6.6) * S, 0, Math.PI * 2);
   ctx.fill();
   if (p.headerT > 0) {
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 3.2 * S;
+    ctx.beginPath();
+    ctx.arc(p.x, py - 10 * S + bob + slideY, 9.6 * S, Math.PI * 1.15, Math.PI * 1.85);
+    ctx.stroke();
     ctx.strokeStyle = "#f2c79b";
-    ctx.lineWidth = 2.6 * S;
+    ctx.lineWidth = 2.8 * S;
     ctx.beginPath();
     ctx.moveTo(p.x - 12 * S, py - 2 * S);
-    ctx.lineTo(p.x - 20 * S, py - 16 * S);
+    ctx.lineTo(p.x - 22 * S, py - 18 * S);
     ctx.moveTo(p.x + 12 * S, py - 2 * S);
-    ctx.lineTo(p.x + 20 * S, py - 16 * S);
+    ctx.lineTo(p.x + 22 * S, py - 18 * S);
     ctx.stroke();
   }
   ctx.fillStyle = trim;

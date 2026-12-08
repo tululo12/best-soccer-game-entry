@@ -189,12 +189,14 @@ function drawCelebrationForeground(ctx, state) {
 
 function drawAttackGuide(ctx) {
   if (!state.attackTarget || !state.ball) return;
+  ctx.fillStyle = "rgba(255,255,235,0.28)";
+  ctx.fillRect(DD.PITCH.x, DD.PITCH.y, DD.PITCH.w, DD.PITCH.h);
   drawOffsideLineOnly(ctx);
   var from = state.throughFrom || state.ball;
   var tx = state.attackTarget.x, ty = state.attackTarget.y;
   ctx.strokeStyle = "rgba(255,230,0,0.92)";
-  ctx.lineWidth = 9;
-  ctx.setLineDash([18, 10]);
+  ctx.lineWidth = 7;
+  ctx.setLineDash([16, 10]);
   ctx.beginPath();
   ctx.moveTo(from.x, from.y);
   ctx.lineTo(tx, ty);
@@ -243,54 +245,71 @@ function drawAttackGuide(ctx) {
 function drawCrossLane(ctx) {
   if (!state.crossTarget || !state.ball) return;
   var winger = state.crossFrom || state.ball;
-  var bx = state.ball.x, by = state.ball.y - state.ball.z * 0.55;
-  var tx = state.crossTarget.x, ty = state.crossTarget.y - 34;
-  var mx = (winger.x + tx) / 2, my = Math.min(winger.y, ty) - 18;
+  var tx = state.crossTarget.x, ty = state.crossTarget.y - 62;
+  var mx = (winger.x + tx) / 2, my = Math.min(winger.y, ty) - 26;
+  ctx.fillStyle = "rgba(255,210,63,0.24)";
+  for (var r = 0; r < 6; r++) {
+    var ra = (r / 6) * Math.PI * 2 + 0.35;
+    ctx.beginPath();
+    ctx.moveTo(tx + Math.cos(ra) * 58, state.crossTarget.y - 14 + Math.sin(ra) * 42);
+    ctx.lineTo(tx + Math.cos(ra + 0.15) * 185, state.crossTarget.y - 14 + Math.sin(ra + 0.15) * 132);
+    ctx.lineTo(tx + Math.cos(ra - 0.15) * 185, state.crossTarget.y - 14 + Math.sin(ra - 0.15) * 132);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.fillStyle = "rgba(255,240,180,0.26)";
+  ctx.beginPath();
+  ctx.ellipse(tx, state.crossTarget.y - 14, 168, 118, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "rgba(255,250,220,0.22)";
+  ctx.beginPath();
+  ctx.ellipse(tx, state.crossTarget.y - 14, 112, 78, 0, 0, Math.PI * 2);
+  ctx.fill();
   ctx.strokeStyle = "rgba(55,208,196,0.95)";
-  ctx.lineWidth = 9;
-  ctx.setLineDash([16, 10]);
+  ctx.lineWidth = 11;
+  ctx.setLineDash([18, 10]);
   ctx.beginPath();
   ctx.moveTo(winger.x, winger.y - 6);
   ctx.quadraticCurveTo(mx, my, tx, ty);
   ctx.stroke();
   ctx.setLineDash([]);
-  ctx.strokeStyle = "rgba(255,255,255,0.95)";
-  ctx.lineWidth = 3.5;
+  ctx.strokeStyle = "rgba(255,255,255,0.98)";
+  ctx.lineWidth = 4.5;
   ctx.beginPath();
   ctx.moveTo(winger.x, winger.y - 6);
   ctx.quadraticCurveTo(mx, my, tx, ty);
   ctx.stroke();
   for (var g = 1; g <= 3; g++) {
-    var t = 0.62 + g * 0.11;
+    var t = 0.30 + g * 0.17;
     var gx = (1 - t) * (1 - t) * winger.x + 2 * (1 - t) * t * mx + t * t * tx;
     var gy = (1 - t) * (1 - t) * (winger.y - 6) + 2 * (1 - t) * t * my + t * t * ty;
-    ctx.fillStyle = "rgba(255,255,255,0.85)";
+    ctx.fillStyle = "rgba(255,255,255,0.90)";
     ctx.beginPath();
-    ctx.arc(gx, gy, 10 - g, 0, Math.PI * 2);
+    ctx.arc(gx, gy, 13 - g, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = "#1a1a1a";
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2.4;
     ctx.stroke();
   }
   ctx.strokeStyle = "#ffd23f";
-  ctx.lineWidth = 6;
+  ctx.lineWidth = 7;
   ctx.beginPath();
-  ctx.ellipse(state.crossTarget.x, state.crossTarget.y + 12, 38, 10, 0, 0, Math.PI * 2);
+  ctx.ellipse(state.crossTarget.x, state.crossTarget.y + 16, 52, 13, 0, 0, Math.PI * 2);
   ctx.stroke();
   ctx.strokeStyle = "#ffffff";
-  ctx.lineWidth = 3;
+  ctx.lineWidth = 3.5;
   ctx.beginPath();
-  ctx.ellipse(state.crossTarget.x, state.crossTarget.y + 12, 26, 7, 0, 0, Math.PI * 2);
+  ctx.ellipse(state.crossTarget.x, state.crossTarget.y + 16, 36, 9, 0, 0, Math.PI * 2);
   ctx.stroke();
   ctx.strokeStyle = "#ffffff";
-  ctx.lineWidth = 6;
+  ctx.lineWidth = 7;
   ctx.beginPath();
-  ctx.moveTo(state.crossTarget.x - 30, state.crossTarget.y - 62);
-  ctx.lineTo(state.crossTarget.x, state.crossTarget.y - 84);
-  ctx.lineTo(state.crossTarget.x + 30, state.crossTarget.y - 62);
+  ctx.moveTo(state.crossTarget.x - 40, state.crossTarget.y - 104);
+  ctx.lineTo(state.crossTarget.x, state.crossTarget.y - 130);
+  ctx.lineTo(state.crossTarget.x + 40, state.crossTarget.y - 104);
   ctx.stroke();
-  drawBigPill(ctx, 903, 180, 140, 44, "#2cc9d8", "CROSS", 30);
-  drawBigPill(ctx, 890, 240, 160, 50, "#f5a400", "HEADER!", 30);
+  drawBigPill(ctx, 552, 288, 128, 44, "#2cc9d8", "CROSS", 28);
+  drawBigPill(ctx, 905, 218, 140, 48, "#f5a400", "HEADER!", 29);
 }
 
 function drawOffsideLineOnly(ctx) {
@@ -314,12 +333,12 @@ function drawOffsideLineOnly(ctx) {
 
 function drawOffsidePill(ctx) {
   if (!state.offsideX) return;
-  drawBigPill(ctx, state.offsideX + 13, DD.PITCH.y + 294, 165, 44, "#3f97e8", "OFFSIDE", 30);
+  drawBigPill(ctx, 898, 395, 150, 46, "#3f97e8", "OFFSIDE", 28);
   ctx.fillStyle = "#ffd23f";
   ctx.beginPath();
-  ctx.moveTo(state.offsideX + 98, DD.PITCH.y + 268);
-  ctx.lineTo(state.offsideX + 116, DD.PITCH.y + 275);
-  ctx.lineTo(state.offsideX + 98, DD.PITCH.y + 282);
+  ctx.moveTo(840, 364);
+  ctx.lineTo(858, 372);
+  ctx.lineTo(840, 380);
   ctx.closePath();
   ctx.fill();
 }
@@ -407,14 +426,22 @@ function setupAttackScene() {
   state.nor[4].drawMul = 1;
   state.score = { SOL: 1, NOR: 1 };
   state.clock = 131;
-  placePlayer(state.sol[5], 0.44, 0.44);
+  placePlayer(state.sol[5], 0.45, 0.55);
   placePlayer(state.sol[6], 0.615, 0.44);
   placePlayer(state.sol[4], 0.74, 0.43);
-  placePlayer(state.nor[3], 0.545, 0.52);
-  placePlayer(state.nor[1], 0.795, 0.40);
-  placePlayer(state.nor[4], 0.61, 0.62);
+  placePlayer(state.sol[3], 0.40, 0.68);
+  placePlayer(state.nor[3], 0.54, 0.55);
+  placePlayer(state.nor[1], 0.80, 0.66);
+  placePlayer(state.nor[4], 0.435, 0.285);
+  placePlayer(state.nor[5], 0.32, 0.62);
+  placePlayer(state.nor[6], 0.33, 0.16);
+  state.sol[5].drawMul = 1.25;
+  state.sol[6].drawMul = 1.4;
+  state.nor[3].drawMul = 1.2;
+  state.nor[1].drawMul = 1.05;
+  state.nor[4].drawMul = 1.0;
   state.nor[3].pressing = true;
-  state.nor[4].pressing = true;
+  state.nor[4].pressing = false;
   state.nor[4].noPressPill = true;
   state.nor[4].showStamina = true;
   state.nor[4].stamina = 0.3;
@@ -425,21 +452,22 @@ function setupAttackScene() {
   state.nor[3].stamina = 0.3;
   state.nor[3].showStamina = true;
   state.sol[4].headerT = 0.45;
-  state.sol[4].drawMul = 1.12;
+  state.sol[4].drawMul = 1.5;
   state.crossTarget = pitchPoint(0.74, 0.43);
   state.crossFrom = state.sol[6];
   state.throughFrom = state.sol[5];
-  state.offsideX = pitchPoint(0.72, 0.5).x;
-  var from = pitchPoint(0.695, 0.44);
+  state.offsideX = pitchPoint(0.735, 0.5).x;
+  var from = pitchPoint(0.6975, 0.3864);
   state.ball.owner = null;
   state.ball.x = from.x; state.ball.y = from.y;
-  state.ball.vx = 210; state.ball.vy = 130; state.ball.z = 42;
+  state.ball.vx = 210; state.ball.vy = 130; state.ball.z = 58;
+  state.ball.spin = 0.7;
   state.ball.trail = [];
   for (var i = 0; i < 10; i++) {
     var tt = i / 10;
-    state.ball.trail.push({ x: from.x - i * 4.5, y: from.y - i * 0.8 - Math.sin(tt * Math.PI) * 6, z: Math.max(0, 42 - i * 3.4) });
+    state.ball.trail.push({ x: from.x - i * 5.5, y: from.y - i * 1.2 - Math.sin(tt * Math.PI) * 5, z: Math.max(0, 58 - i * 4.2) });
   }
-  state.attackTarget = pitchPoint(0.63, 0.40);
+  state.attackTarget = pitchPoint(0.51, 0.40);
   crowdExcitement = 1.2;
 }
 

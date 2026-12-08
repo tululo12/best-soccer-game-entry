@@ -51,7 +51,7 @@ function applyCamera(ctx) {
 }
 
 function setShotCamera(state, name) {
-  if (name === "attack") state.shotCam = { x: 712, y: 290, zoom: 2.15 };
+  if (name === "attack") state.shotCam = { x: 735, y: 300, zoom: 2.35 };
   else if (name === "goal") state.shotCam = { x: 972, y: 345, zoom: 2.15 };
   else state.shotCam = { x: 640, y: 360, zoom: 1 };
   return state.shotCam;
