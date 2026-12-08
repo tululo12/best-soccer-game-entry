@@ -17,7 +17,7 @@ function drawPitch(ctx) {
   ctx.fillRect(P.x - 26, P.y - 26, P.w + 52, P.h + 52);
   var stripes = 14;
   for (var i = 0; i < stripes; i++) {
-    ctx.fillStyle = i % 2 === 0 ? "#6cc758" : "#5db84b";
+    ctx.fillStyle = i % 2 === 0 ? "#74cf5c" : "#64c04f";
     ctx.fillRect(P.x + (P.w / stripes) * i, P.y, P.w / stripes + 1, P.h);
   }
   drawMarkings(ctx);
@@ -151,24 +151,24 @@ function drawStands(ctx, t) {
 
 function drawSunTifo(ctx, cx, cy) {
   ctx.strokeStyle = "#f5a400";
-  ctx.lineWidth = 7;
+  ctx.lineWidth = 8;
   for (var i = 0; i < 8; i++) {
     var a = (i / 8) * Math.PI * 2;
     ctx.beginPath();
-    ctx.moveTo(cx + Math.cos(a) * 24, cy + Math.sin(a) * 24);
-    ctx.lineTo(cx + Math.cos(a) * 37, cy + Math.sin(a) * 37);
+    ctx.moveTo(cx + Math.cos(a) * 27, cy + Math.sin(a) * 27);
+    ctx.lineTo(cx + Math.cos(a) * 44, cy + Math.sin(a) * 44);
     ctx.stroke();
   }
   ctx.fillStyle = "#ffd23f";
   ctx.beginPath();
-  ctx.arc(cx, cy, 23, 0, Math.PI * 2);
+  ctx.arc(cx, cy, 27, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = "#f5a400";
   ctx.lineWidth = 4;
   ctx.stroke();
   ctx.fillStyle = "#f5a400";
   ctx.beginPath();
-  ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+  ctx.arc(cx, cy, 12, 0, Math.PI * 2);
   ctx.fill();
 }
 
@@ -176,11 +176,11 @@ function drawAuroraTifo(ctx, cx, cy) {
   var bands = ["#7bf1a8", "#37d0c4", "#0e7c86"];
   for (var b = 0; b < 3; b++) {
     ctx.strokeStyle = bands[b];
-    ctx.lineWidth = 9 - b * 2;
+    ctx.lineWidth = 11 - b * 2;
     ctx.beginPath();
-    for (var y = -44; y <= 44; y += 6) {
-      var x = cx - 12 + b * 12 + Math.sin((y + 44) / 88 * Math.PI * 2) * 9;
-      if (y === -44) ctx.moveTo(x, cy + y);
+    for (var y = -52; y <= 52; y += 6) {
+      var x = cx - 12 + b * 12 + Math.sin((y + 52) / 104 * Math.PI * 2) * 9;
+      if (y === -52) ctx.moveTo(x, cy + y);
       else ctx.lineTo(x, cy + y);
     }
     ctx.stroke();

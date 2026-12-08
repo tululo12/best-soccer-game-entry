@@ -61,8 +61,8 @@ function updateBallFlight(state, dt) {
   var ball = state.ball;
   if (ball.owner) {
     var dir = ball.owner.side === "SOL" ? 1 : -1;
-    ball.x = ball.owner.x + dir * 27;
-    ball.y = ball.owner.y + 12;
+    ball.x = ball.owner.x + dir * 36;
+    ball.y = ball.owner.y + 14;
     ball.z = 0;
     ball.trail.length = 0;
     return;
@@ -111,28 +111,48 @@ function tryPickup(state) {
 }
 
 function drawBall(ctx, ball) {
+  var speed = Math.hypot(ball.vx, ball.vy);
+  if (!ball.owner && speed > 260) {
+    var ux = ball.vx / speed, uy = ball.vy / speed;
+    var len = Math.min(110, speed * 0.22);
+    var bx0 = ball.x, by0 = ball.y - ball.z * 0.55;
+    ctx.fillStyle = "rgba(255,255,255,0.50)";
+    ctx.beginPath();
+    ctx.moveTo(bx0 - ux * len, by0 - uy * len);
+    ctx.lineTo(bx0 - uy * 13, by0 + ux * 13);
+    ctx.lineTo(bx0 + uy * 13, by0 - ux * 13);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "rgba(255,210,63,0.65)";
+    ctx.beginPath();
+    ctx.moveTo(bx0 - ux * len * 0.62, by0 - uy * len * 0.62);
+    ctx.lineTo(bx0 - uy * 7, by0 + ux * 7);
+    ctx.lineTo(bx0 + uy * 7, by0 - ux * 7);
+    ctx.closePath();
+    ctx.fill();
+  }
   for (var i = 0; i < ball.trail.length; i++) {
     var tr = ball.trail[i];
-    ctx.fillStyle = "rgba(255,255,255," + Math.min(0.78, 0.22 + i * 0.04) + ")";
+    ctx.fillStyle = "rgba(255,255,255," + Math.min(0.82, 0.26 + i * 0.04) + ")";
     ctx.beginPath();
-    ctx.arc(tr.x, tr.y - tr.z * 0.55, 8 + tr.z * 0.09, 0, Math.PI * 2);
+    ctx.arc(tr.x, tr.y - tr.z * 0.55, 11 + tr.z * 0.10, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.fillStyle = "rgba(0,0,0,0.26)";
   ctx.beginPath();
-  ctx.ellipse(ball.x, ball.y + 9 + ball.z * 0.24, 15 + ball.z * 0.16, 6 + ball.z * 0.06, 0, 0, Math.PI * 2);
+  ctx.ellipse(ball.x, ball.y + 11 + ball.z * 0.24, 19 + ball.z * 0.18, 7 + ball.z * 0.06, 0, 0, Math.PI * 2);
   ctx.fill();
-  var r = 16 + ball.z * 0.13;
+  var r = 22 + ball.z * 0.12;
   var by = ball.y - ball.z * 0.55;
   ctx.fillStyle = "#ffffff";
   ctx.beginPath();
   ctx.arc(ball.x, by, r, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = "#1a1a1a";
-  ctx.lineWidth = 3.2;
+  ctx.lineWidth = 4.2;
   ctx.stroke();
   ctx.fillStyle = "#1a1a1a";
   ctx.beginPath();
-  ctx.arc(ball.x + Math.cos(ball.spin) * r * 0.4, by + Math.sin(ball.spin) * r * 0.4, r * 0.34, 0, Math.PI * 2);
+  ctx.arc(ball.x + Math.cos(ball.spin) * r * 0.4, by + Math.sin(ball.spin) * r * 0.4, r * 0.36, 0, Math.PI * 2);
   ctx.fill();
 }

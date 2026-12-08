@@ -2,7 +2,7 @@
 // Key declarations: createTeam, updateStamina, switchPlayer, drawPlayer.
 "use strict";
 var DD = window.DD || (window.DD = {});
-DD.PLAYER_SCALE = 1.7;
+DD.PLAYER_SCALE = 1.85;
 
 var SOL_FORMATION = [
   { role: "GK", fx: 0.035, fy: 0.50, num: 1 },
@@ -124,7 +124,7 @@ function drawPlayer(ctx, p, controlled) {
   ctx.arc(p.x, py - 10 * S + bob + slideY, 6.6 * S, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = trim;
-  ctx.font = "bold " + Math.round(12.5 * S) + "px Verdana, sans-serif";
+  ctx.font = "bold " + Math.round(13.5 * S) + "px Verdana, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText(String(p.num), p.x, py + 3 * S + bob + slideY);
@@ -142,13 +142,16 @@ function drawPlayer(ctx, p, controlled) {
 }
 
 function drawStaminaBar(ctx, p) {
+  var bs = Math.min(1.6, p.drawMul || 1);
+  var bw = 88 * bs, bh = 22 * bs;
+  var bx = p.x - bw / 2, by = p.y - 62 * bs;
   ctx.fillStyle = "#1a1a1a";
-  ctx.fillRect(p.x - 38, p.y - 58, 76, 18);
+  ctx.fillRect(bx, by, bw, bh);
   ctx.fillStyle = "#ffffff";
-  ctx.fillRect(p.x - 35, p.y - 55, 70, 12);
+  ctx.fillRect(bx + 3 * bs, by + 3 * bs, bw - 6 * bs, bh - 6 * bs);
   ctx.fillStyle = p.stamina > 0.35 ? "#2ecc40" : "#e33f4e";
-  ctx.fillRect(p.x - 34, p.y - 54, 68 * p.stamina, 10);
+  ctx.fillRect(bx + 4 * bs, by + 4 * bs, (bw - 8 * bs) * p.stamina, bh - 8 * bs);
   ctx.strokeStyle = "#1a1a1a";
   ctx.lineWidth = 3;
-  ctx.strokeRect(p.x - 38, p.y - 58, 76, 18);
+  ctx.strokeRect(bx, by, bw, bh);
 }
