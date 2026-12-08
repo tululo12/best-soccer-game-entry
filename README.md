@@ -23,6 +23,8 @@ Open `game/index.html` in a desktop browser. Keyboard and mouse:
 - **B** — toggle the broadcast camera (it follows the ball and zooms into the attacking third)
 
 Teammates make runs and press the ball carrier; opponents press and hold their shape.
+The attacking view marks the through-ball lane, the cross lane to the far post and the
+offside line, with stamina bars on the sprinters and pressers.
 The match clock runs 0' to 90' over 2, 3 or 5 real minutes. At full time you get the
 final score, shots, possession and passes, plus a REMATCH button. A draw goes to a
 penalty shootout. Sound is synthesized live (whistle, kicks, crowd roar) — no audio files.
@@ -33,6 +35,8 @@ penalty shootout. Sound is synthesized live (whistle, kicks, crowd roar) — no 
 - Mowing stripes, two goals with nets, and a living crowd — Mexican wave, flags, team
   banners, and an eruption of confetti when the ball crosses the line
 - Scoreboard and match clock on screen at all times; GOAL banner and crowd reaction on goals
+- A sun tifo for Solstice and aurora ribbons for Northlight in the stands, so the derby
+  reads at a glance; the full-time screen shows a drawn match and its penalty score together
 - Diving goalkeepers who read the shot, stamina that rewards pacing your sprints
 - A broadcast camera that follows the ball and zooms into the attacking third, so runs,
   pressing and the keeper's dive stay big and readable; team crests and banners name the derby
